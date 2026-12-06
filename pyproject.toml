@@ -37,6 +37,8 @@ dev = [
     "interrogate",
     "poethepoet",
 ]
+# Printed parts (cad/): uv run --group cad python cad/nose_cap.py
+cad = ["build123d"]
 
 [tool.ruff]
 line-length = 88
@@ -54,6 +56,10 @@ select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "C4", "DTZ", "T20", "PTH", 
 [tool.ruff.format]
 
 [tool.ty]
+
+[tool.ty.analysis]
+# build123d is in the optional `cad` group, which CI does not install.
+allowed-unresolved-imports = ["build123d"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
