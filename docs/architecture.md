@@ -31,6 +31,9 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 - `planes/video.py`: folding videos. Every frame comes from the fold model
   (`iso.step_view` at 0° to 180°, a fixed camera per view). The frames are rendered
   with rsvg-convert and joined with ffmpeg into `_video/<slug>-<palette>.mp4`.
+- `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
+- `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in
+  `cad/out/`. See [cad/README.md](../cad/README.md).
 - `site_app.py`: deedum `App`: catalogue page, plane pages, a page per series, PDFs in
   `after_build`. Templates in `templates/`, CSS in `static/`.
 
