@@ -33,6 +33,10 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   (`iso.step_view` at 0° to 180°, a fixed camera per view). A model that returns
   `ring` (the overlap in mm) ends with the strip bent into a ring (`iso.tube3d`). The frames are rendered
   with rsvg-convert and joined with ffmpeg into `_video/<slug>-<palette>.mp4`.
+- `planes/youtube.py`: the YouTube words (`videos/<slug>/video.yaml`), the uploaded
+  id (`video_id`, from `published.yaml`) and the posters in `static/posters/` (the
+  video's last frame, `python -m planes.youtube posters`). A plane page with a video
+  shows the poster and loads the `youtube-nocookie.com` player only on a click.
 - `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
 - `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in
   `cad/out/`. See [cad/README.md](../cad/README.md).

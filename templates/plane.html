@@ -5,6 +5,7 @@
 <p class="lead">{{ plane.sub }}</p>
 {% if box %}<div class="exp">{{ box }}</div>{% endif %}
 <div>{% for b in plane.badges %}<span class="badge">{{ b }}</span>{% endfor %}</div>
+{% if video %}<p class="watch"><a href="#video">▶ Watch the video</a></p>{% endif %}
 <div class="hero">
 <div class="pic">{{ finished }}</div>
 <div class="downloads">
@@ -19,5 +20,24 @@
 {% for p in panels %}{{ p }}{% endfor %}
 </div>
 <div class="tips">{{ tips }}</div>
+{% if video %}
+<h2 id="video">Watch it folded</h2>
+<button class="yt" type="button" data-id="{{ video }}" aria-label="Play the folding video of the {{ plane.name }} (loads YouTube)">
+<img src="{% if poster %}{{ url('posters/' ~ plane.slug ~ '.jpg') }}{% else %}https://i.ytimg.com/vi/{{ video }}/hqdefault.jpg{% endif %}" alt="The finished {{ plane.name }}" width="960" height="540" loading="lazy">
+<span class="play" aria-hidden="true">▶</span>
+</button>
+<p class="note">The video loads from YouTube when you press play. <a href="https://youtu.be/{{ video }}">Open it on YouTube</a></p>
+<script>
+document.querySelector(".yt").addEventListener("click", e => {
+  const b = e.currentTarget, f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.id + "?autoplay=1&rel=0";
+  f.title = b.getAttribute("aria-label").replace(" (loads YouTube)", "");
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  b.replaceWith(f);
+  f.className = "yt";
+});
+</script>
+{% endif %}
 {% if back %}<p><a href="{{ url(back.slug ~ '/') }}">← {{ back.name }}</a></p>{% else %}<p><a href="{{ url('') }}">← all planes</a></p>{% endif %}
 {% endblock %}
