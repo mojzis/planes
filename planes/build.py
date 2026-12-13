@@ -139,9 +139,8 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
         extra[0] = (*extra[0][:4], "cut")
     if e := spec.elevators:
         ye = h - e.size
-        xe = max(v[0] for f in d["m"].facets for v in f.cur())
-        for sg in (-1, 1):
-            overlay += line_el((hg, ye), (hg + sg * (xe - hg), ye), "bend", 1.4)
+        for sg in (-1, 1):  # each wing reaches w - hg out from the hinge
+            overlay += line_el((hg, ye), (hg + sg * (w - hg), ye), "bend", 1.4)
         extra.extend(
             (0, "bend", a, b, "up")
             for a, b in (((0, ye), (w - hg, ye)), ((hg, ye), (w, ye)))
