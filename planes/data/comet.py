@@ -5,10 +5,12 @@ from planes.models import T225, _arrow_finish, halves
 from planes.spec import Spec, Stabilizers
 
 K = 22  # wing fold, mm from the middle fold
+TIP = 15  # the point folded down onto the front, mm
 
 
 def comet():
-    """A plain sharp dart: two corner folds, two edge folds, deep body."""
+    """A dart with a blunt nose: the tip is folded onto the front, which also holds
+    the edge folds shut."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -27,8 +29,14 @@ def comet():
     y = C / T225
     m.step(
         "Fold the slanted edges to the middle line again. The point gets long and "
-        "sharp, like the head of a comet.",
+        "thin, like the head of a comet.",
         [((C, 0), (0, y), (3, 150)), ((C, 0), (W, y), (W - 3, 150))],
+    )
+    m.step(
+        "Fold the sharp tip down towards you by 1.5 cm, so it lies on the front. "
+        "The nose is blunt and safe now, and the little triangle holds the flaps "
+        "together.",
+        [((-5, TIP), (W + 5, TIP), (C, 5))],
     )
     m.step(
         "Fold in half along the middle, the folds outside (fold the left half behind).",
@@ -59,12 +67,12 @@ PLANE = Spec(
     slug="comet",
     order=5,
     title="COMET",
-    sub="The easiest dart: five folds and it flies. Fold this one first.",
+    sub="The easiest dart, with a soft blunt nose. Fold this one first.",
     badges=("First plane", "Easy", "No scissors"),
     tips="<b>Throw</b> it straight and firm, a little upwards, holding the body "
     "near the front. <b>Dives?</b> Bend the last 3 mm of the back of both wings up. "
     "<b>Climbs then drops?</b> Flatten those bends or throw softer. <b>Curves?</b> "
-    "Make both wings and both wing tips the same. Mind faces: the point is sharp!",
+    "Make both wings and both wing tips the same.",
     model=comet,
     stabilizers=Stabilizers(
         size=15,
