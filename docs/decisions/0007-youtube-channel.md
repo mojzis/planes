@@ -23,8 +23,8 @@ a new channel, all at once, published with dílna's tooling.
 - First release: 18 videos, silent, night palette. Left out: `arrow-peach` (old palette)
   and the Glider lab's A-C, which fold exactly like the Albatross (their flaps are cut
   after folding, so the videos are the same file).
-- All upload private first (about 6 a day fit the API quota), then all go public
-  together.
+- All upload private in one run (YouTube allows 100 uploads a day), get a look, then
+  all go public together.
 - The link is `mojzis.github.io/planes` for now; a re-run of publish-file updates the
   descriptions without a new upload if the site moves (e.g. `planes.susino.cz`).
 
