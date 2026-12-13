@@ -18,9 +18,10 @@ CUT_NOTE = "Cut the black lines with a grown-up."
 
 @dataclass(frozen=True)
 class Stabilizers:
-    """Wing tips bent straight up at the back.
+    """Wing tips bent up at the back.
 
-    ``size`` is how far in from the wing tip they are bent, in mm. With
+    ``size`` is how far in from the wing tip they are bent, in mm; ``angle`` how
+    steep they stand, in degrees from flat (80: straight up, 45: angled out). With
     ``own_panel`` they get a step of their own (with two 3D views); otherwise their
     text joins the "open the wings" step. ``sheet_from`` is the y (mm) where their
     bend line starts on the line sheet and the top views; ``None`` leaves it off.
@@ -30,6 +31,7 @@ class Stabilizers:
     text: str
     own_panel: bool = True
     sheet_from: float | None = None
+    angle: float = 80
 
 
 @dataclass(frozen=True)

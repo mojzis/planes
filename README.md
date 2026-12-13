@@ -22,6 +22,7 @@ Site: <https://mojzis.github.io/planes/>
 | Arrow Lock | blunt nose held by a lock flap | no |
 | Arrow Blunt | Arrow with the point folded back | no |
 | Stingray | wide, slow glider with trim flaps | 4 small cuts |
+| Hawk | dart with a tucked beak, big wing tips angled out | no |
 | Albatross | landscape glider with a rolled front edge | 4 small cuts |
 | Tube | a rolled band, thrown with a spin | no |
 | Boomerang | uneven dart that curves back towards you | no |
