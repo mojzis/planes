@@ -27,6 +27,7 @@ ORDER = [
     "canard",
     "tube",
     "swallow",
+    "ring-glider",
     "boomerang",
     "looper",
 ]

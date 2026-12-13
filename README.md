@@ -27,6 +27,7 @@ Site: <https://mojzis.github.io/planes/>
 | Canard | little front wings ahead of a big main wing | 1 notch |
 | Tube | a rolled band, thrown with a spin | no |
 | Swallow | dart with a blunt nose and a cut-out forked tail | 1 cut |
+| Ring Glider | a short, stiff two-layer ring with a heavy nose band | no |
 | Boomerang | uneven dart that curves back towards you | no |
 | Stunt Looper | heavy nose, back edges bent up: flies loops | no |
 
