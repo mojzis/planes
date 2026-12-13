@@ -100,6 +100,8 @@ def visible_creases(model):
                     vis = cur
                 if ln["filt"] and not ln["filt"](f):
                     continue
+                if not base and far_line.intersection(cur.buffer(-0.05)).length < 3:
+                    continue  # the line only runs along a folded layer's edge
                 seg = far_line.intersection(vis.buffer(0.01))
                 mi = inv(f.M)
                 for g in getattr(seg, "geoms", [seg]):

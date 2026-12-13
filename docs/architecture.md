@@ -30,7 +30,8 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   `write_build_files` (Playwright,
   headless Chromium).
 - `planes/video.py`: folding videos. Every frame comes from the fold model
-  (`iso.step_view` at 0° to 180°, a fixed camera per view). The frames are rendered
+  (`iso.step_view` at 0° to 180°, a fixed camera per view). A model that returns
+  `ring` (the overlap in mm) ends with the strip bent into a ring (`iso.tube3d`). The frames are rendered
   with rsvg-convert and joined with ffmpeg into `_video/<slug>-<palette>.mp4`.
 - `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
 - `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in

@@ -30,6 +30,7 @@ STAGE = 660  # width of the stage; the card is right of it
 CARD = (684, 60, 246, 420)  # x, y, w, h
 TABLE = (-18, 52)  # yaw, pitch: the sheet on the table, as on the steps page
 PLANE = (120, 35)  # the finished plane from the side, as on the site
+RING = (25, 18)  # a rolled plane (the model returns ``ring``), as on the site
 FONT = "font-family=\"'Nunito', 'Quicksand', sans-serif\" font-weight=\"800\""
 
 
@@ -75,6 +76,7 @@ class Timing:
     fold: float = 2.0  # one fold, eased
     after: float = 1.5  # the folded paper still
     open_wings: float = 2.0
+    roll: float = 3.0  # a strip bent into a ring
     spin: float = 6.0  # the finished plane turning
 
 
@@ -159,6 +161,9 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
         after = _flat(s["after"])
         out.append(Shot(after, TABLE, "table", n, round(t.after * FPS), True))
         goals.append((after, TABLE))
+    if "ring" in d:
+        out += _roll(steps[-1]["after"], d["w"], d["ring"], len(steps) + 1, t)
+        goals.append((out[-1].surfs, RING))
     if wings:
         c = d["w"] / 2
         state = steps[-1]["before"]
@@ -218,13 +223,54 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
     return out, goals
 
 
+def _roll(state, w: float, overlap: float, n: int, t: Timing) -> list[Shot]:
+    """The folded strip bent into a ring (``iso.tube3d``), then a slow look around.
+
+    While it bends, the camera moves from the table to the ring's view and each
+    frame is framed on its own: the strip shrinks into a ring, so one framing for
+    all would leave the ring tiny."""
+
+    def ring(frac, cam=RING, frames=1, view="ring"):
+        surfs = iso.tube3d(state, w, overlap=overlap, frac=frac)
+        pts = [q for s in surfs for q in s.rings[0]]
+        mid = [(min(q[i] for q in pts) + max(q[i] for q in pts)) / 2 for i in range(3)]
+        for s in surfs:  # centred, so the look around turns it on the spot
+            s.rings = [
+                [(x - mid[0], y - mid[1], z - mid[2]) for x, y, z in r] for r in s.rings
+            ]
+        return Shot(surfs, cam, view, n, frames, True)
+
+    k = round(t.roll * FPS)
+    out = []
+    for i in range(k):
+        e = ease(i / (k - 1))
+        cam = (TABLE[0] + (RING[0] - TABLE[0]) * e, TABLE[1] + (RING[1] - TABLE[1]) * e)
+        out.append(ring(0.08 + 0.92 * e, cam, view=f"roll{i}" if i < k - 1 else "ring"))
+    out.append(ring(1.0, frames=round(t.after * FPS)))
+    k = round(t.spin * FPS)
+    out += [
+        ring(1.0, (RING[0] + 40 * math.sin(2 * math.pi * i / k), RING[1]))
+        for i in range(k)
+    ]
+    return out
+
+
 def _card(n: int, goals, pal: Palette) -> str:
     x, y, w, h = CARD
     total = len(goals)
     colors = (pal.front, pal.back)
     surfs, cam = goals[n - 1]
     gw, gh = w - 32, 190
-    goal = iso.svg(surfs, *cam, gw, gh, pad=10, colors=colors, stroke=pal.edge)
+    goal = iso.svg(
+        surfs,
+        *cam,
+        gw,
+        gh,
+        pad=10,
+        colors=colors,
+        stroke=pal.edge,
+        outline=cam != RING,  # a ring is drawn in thin slices: no outlines
+    )
     gap = min(28, (w - 40) / max(total - 1, 1))
     x0 = x + w / 2 - gap * (total - 1) / 2
     dots = ""
@@ -250,6 +296,11 @@ def _card(n: int, goals, pal: Palette) -> str:
 DASH = {"valley": "10 7", "mountain": "14 5 3 5", "cut": "none"}
 
 
+def _rolled(view: str) -> bool:
+    """A ring is drawn in thin slices: outlining each would hatch it."""
+    return view == "ring" or view.startswith("roll")
+
+
 def _frame(shot: Shot, bounds, card: str, pal: Palette) -> str:
     lines = [
         (a, b, f'stroke="{pal.accent}" stroke-width="3.5" stroke-linecap="round" '
@@ -267,6 +318,7 @@ def _frame(shot: Shot, bounds, card: str, pal: Palette) -> str:
         stroke=pal.edge,
         lines=lines,
         by_planes=shot.view == "table",
+        outline=not _rolled(shot.view),
     )
     return (
         f'<svg viewBox="0 0 {W} {H}" width="{W * SCALE}" height="{H * SCALE}" '
