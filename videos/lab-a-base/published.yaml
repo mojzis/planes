@@ -4,5 +4,5 @@ en:
   file: lab-a-base-night.mp4
   sha256: 8b0191c47019047506e8dae4768ab35fad75ce535286e78d4b6220d408497001
   at: '2026-12-13T23:58:09+01:00'
-  privacy: private
+  privacy: public
   title: 'Paper Airplane Lab A: The Base Dart (Fold This First)'
