@@ -121,7 +121,7 @@ def tube():
         "Fold it down once more (about 2 cm). You now have a thick band along the top.",
         [((-5, 122.5), (W + 5, 122.5), (C, 113))],
     )
-    return dict(m=m, w=W, h=H)
+    return dict(m=m, w=W, h=H, ring=30)  # the video rolls it, 3 cm overlap
 
 
 def _arrow_finish(m, C, H, near, far, k=16, wing_text=None):
