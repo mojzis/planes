@@ -31,6 +31,10 @@ Site: <https://mojzis.github.io/planes/>
 | Boomerang | uneven dart that curves back towards you | no |
 | Stunt Looper | heavy nose, back edges bent up: flies loops | no |
 
+Two series of planes that each change one thing, with a score card: the **Arrow lab**
+(wing size, nose weight) and the **Glider lab** (Albatross with no flaps, big flaps,
+wings in a V).
+
 ## How it works
 
 The pictures come from a small flat-fold simulator: the sheet is split into convex
