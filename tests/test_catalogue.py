@@ -16,7 +16,16 @@ from planes.printing import (
 )
 from planes.spec import Flaps, Spec, Stabilizers
 
-ORDER = ["comet", "arrow", "arrow-lock", "arrow-blunt", "stingray", "albatross", "tube"]
+ORDER = [
+    "comet",
+    "arrow",
+    "arrow-lock",
+    "arrow-blunt",
+    "stingray",
+    "albatross",
+    "tube",
+    "boomerang",
+]
 LAB = ["lab-a-base", "lab-b-big-wings", "lab-c-small-wings", "lab-d-heavy-nose"]
 
 

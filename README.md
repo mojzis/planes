@@ -24,6 +24,7 @@ Site: <https://mojzis.github.io/planes/>
 | Stingray | wide, slow glider with trim flaps | 4 small cuts |
 | Albatross | landscape glider with a rolled front edge | 4 small cuts |
 | Tube | a rolled band, thrown with a spin | no |
+| Boomerang | uneven dart that curves back towards you | no |
 
 ## How it works
 
