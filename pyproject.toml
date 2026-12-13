@@ -7,6 +7,7 @@ dependencies = [
     "deedum",
     "markupsafe>=3.0.4",
     "playwright>=1.65.3",
+    "pyyaml>=6.0.3",
     "shapely>=2.2.0",
 ]
 
@@ -52,6 +53,8 @@ select = ["E", "F", "W", "I", "UP", "B", "S", "SIM", "C4", "DTZ", "T20", "PTH", 
 # The fold model and its renderers are geometry code: coordinates as positional
 # arguments, short math names, literal millimetres, and long step texts.
 "planes/{fold,iso,render,models,sheets,catalogue,build}.py" = ["PLR2004", "PLR0913", "PLR0917", "E731", "C408", "E501"]
+# YouTube titles use the en dash on purpose.
+"planes/youtube.py" = ["RUF001"]
 
 [tool.ruff.format]
 
