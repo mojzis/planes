@@ -15,6 +15,8 @@ docs/architecture.md; decisions in docs/decisions/ (newest wins).
   `planes/spec.py`); a new series: `SERIES = Series(...)`. Fold steps go in `models.py`
   when shared, else in the file itself. Then look at the page and both PDFs before
   committing.
+- Several planes at once: shared features land first, plane PRs touch only
+  `planes/data/` and the README table, one session merges them (decision 0006).
 - After changing a model or renderer, look at the result (screenshot the page, rasterize
   the PDF with `pdftoppm`); tests only check structure.
 
