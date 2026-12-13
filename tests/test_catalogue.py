@@ -32,19 +32,25 @@ ORDER = [
     "looper",
 ]
 LAB = ["lab-a-base", "lab-b-big-wings", "lab-c-small-wings", "lab-d-heavy-nose"]
+GLIDER = [
+    "glider-a-base",
+    "glider-b-no-flaps",
+    "glider-c-big-flaps",
+    "glider-d-v-wings",
+]
 
 
 def lab():
     return series()[0]
 
 
-@pytest.mark.parametrize("slug", ORDER + LAB)
+@pytest.mark.parametrize("slug", ORDER + LAB + GLIDER)
 def test_steps_are_numbered_in_order(slug):
     numbers = [p.n for p in plane(slug).panels if p.n is not None]
     assert numbers == list(range(1, len(numbers) + 1))
 
 
-@pytest.mark.parametrize("slug", ORDER + LAB)
+@pytest.mark.parametrize("slug", ORDER + LAB + GLIDER)
 def test_line_sheet_has_creases_and_a_footer(slug):
     sheet = plane(slug).line_sheet
     assert sheet.count("<line ") >= 3
@@ -107,7 +113,7 @@ def test_home_card_sits_at_the_site_root():
 
 def test_plane_files_are_found_in_order():
     assert [p.slug for p in planes()] == ORDER
-    assert [s.slug for s in series()] == ["lab"]
+    assert [s.slug for s in series()] == ["lab", "glider-lab"]
     assert [p.slug for p in series_planes(lab())] == LAB
 
 
@@ -164,3 +170,20 @@ def test_a_new_plane_needs_only_a_spec():
     assert [x.n for x in p.panels] == [1, 2, 3, 4, 5, 6, 7, 8]
     assert p.scissors
     assert 'stroke="#212529"' in p.line_sheet
+
+
+def glider_lab():
+    return {p.slug: p for p in series_planes(series()[1])}
+
+
+def test_glider_lab_planes_with_flaps_need_scissors():
+    planes_ = glider_lab()
+    assert list(planes_) == GLIDER
+    assert [p.scissors for p in planes_.values()] == [True, False, True, True]
+    assert "No scissors" in planes_["glider-b-no-flaps"].badges
+
+
+def test_glider_lab_open_step_says_how_the_wings_sit():
+    open_steps = {s: p.panels[6].text for s, p in glider_lab().items()}
+    assert "lift them into a V" in open_steps["glider-d-v-wings"]
+    assert all("<b>Stabilizers:</b>" in t for t in open_steps.values())

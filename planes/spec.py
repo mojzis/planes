@@ -89,7 +89,11 @@ class Spec:
 
 @dataclass(frozen=True)
 class SeriesPlane:
-    """One plane of a series: what is different about it."""
+    """One plane of a series: what is different about it.
+
+    ``dihedral`` (``None``: the series' own), ``flaps``, ``open_text`` and ``badges``
+    (added after the series' badges) let a plane differ in more than its folds.
+    """
 
     slug: str
     letter: str
@@ -98,6 +102,10 @@ class SeriesPlane:
     changed: str
     guess: str
     model: Model
+    open_text: str = "Open the wings flat."
+    dihedral: float | None = None
+    flaps: Flaps | None = None
+    badges: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -123,6 +131,8 @@ class Series:
     order: int = 100
     badges: tuple[str, ...] = ("Change one thing", "No scissors")
     dihedral: float = 4
+    stabilizers: Stabilizers | None = None  # the same on every plane
+    finish_view: tuple[float, float] = (120, 32)
 
     @property
     def name(self) -> str:
@@ -146,12 +156,16 @@ class Series:
                 slug=p.slug,
                 title=f"{self.title} {p.letter}: {p.title}",
                 sub=p.sub,
-                badges=(f"Plane {p.letter}", *self.badges),
+                badges=(f"Plane {p.letter}", *self.badges, *p.badges),
                 tips=self.tips,
                 model=p.model,
-                open_text=f"Open the wings flat. Write <b>{p.letter}</b> on both "
+                open_text=f"{p.open_text} Write <b>{p.letter}</b> on both "
                 "wings so you know which plane is which.",
-                dihedral=self.dihedral,
+                dihedral=self.dihedral if p.dihedral is None else p.dihedral,
+                stabilizers=self.stabilizers,
+                flaps=p.flaps,
+                finish_view=self.finish_view,
+                sheet_note=CUT_NOTE if p.flaps else LAYERS_NOTE,
                 box=f"<div><b>What changed:</b> {p.changed}</div>"
                 f"<div><b>Guess first:</b> {p.guess}</div>",
                 series=self.slug,
