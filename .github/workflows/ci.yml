@@ -13,5 +13,6 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
-      - run: uv sync
+      - run: uv lock --check
+      - run: uv sync --locked
       - run: uv run poe check
