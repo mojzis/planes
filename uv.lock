@@ -1396,6 +1396,7 @@ dependencies = [
     { name = "deedum" },
     { name = "markupsafe" },
     { name = "playwright" },
+    { name = "pyyaml" },
     { name = "shapely" },
 ]
 
@@ -1426,6 +1427,7 @@ requires-dist = [
     { name = "deedum", git = "https://github.com/mojzis/deedum" },
     { name = "markupsafe", specifier = ">=3.0.4" },
     { name = "playwright", specifier = ">=1.65.3" },
+    { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "shapely", specifier = ">=2.2.0" },
 ]
 
