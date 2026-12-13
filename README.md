@@ -17,6 +17,7 @@ Site: <https://mojzis.github.io/planes/>
 
 | Plane | What | Scissors |
 | --- | --- | --- |
+| Comet | the easiest dart, a first plane, wing tips bent up | no |
 | Arrow | heavy-nosed dart for distance, optional fin | no |
 | Arrow Lock | blunt nose held by a lock flap | no |
 | Arrow Blunt | Arrow with the point folded back | no |
