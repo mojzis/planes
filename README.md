@@ -24,6 +24,7 @@ Site: <https://mojzis.github.io/planes/>
 | Stingray | wide, slow glider with trim flaps | 4 small cuts |
 | Hawk | dart with a tucked beak, big wing tips angled out | no |
 | Albatross | landscape glider with a rolled front edge | 4 small cuts |
+| Canard | little front wings ahead of a big main wing | 1 notch |
 | Tube | a rolled band, thrown with a spin | no |
 | Swallow | dart with a blunt nose and a cut-out forked tail | 1 cut |
 | Boomerang | uneven dart that curves back towards you | no |

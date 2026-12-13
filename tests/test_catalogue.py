@@ -24,6 +24,7 @@ ORDER = [
     "stingray",
     "hawk",
     "albatross",
+    "canard",
     "tube",
     "swallow",
     "boomerang",
@@ -59,7 +60,7 @@ def test_only_scissor_planes_have_cut_lines():
     assert (
         cuts
         == {p.slug for p in planes() if p.scissors}
-        == {"stingray", "albatross", "swallow"}
+        == {"stingray", "albatross", "canard", "swallow"}
     )
 
 
