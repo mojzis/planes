@@ -114,6 +114,15 @@ def fold_line(p, q, kind, scale, ext=2000):
     )
 
 
+def cut_line(p, q, scale):
+    """A cut: the segment pq only, solid black."""
+    return (
+        f'<line x1="{p[0]:.2f}" y1="{p[1]:.2f}" x2="{q[0]:.2f}" y2="{q[1]:.2f}" '
+        f'stroke="#212529" stroke-width="{1.4 / scale * 2.2:.2f}" '
+        'stroke-linecap="round"/>'
+    )
+
+
 def clip_line(p, q, box):
     """Clip infinite line pq to bbox (x0,y0,x1,y1) padded."""
     x0, y0, x1, y1 = box
@@ -143,10 +152,14 @@ def state_svg(facets, deco, width_px, height_px, lines=(), pad=12, view="front")
     oy = (height_px - h * scale) / 2 - y0 * scale
     body = [draw_facets(facets, deco)]
     m = 8
-    for ln in lines:
+    folds = [ln for ln in lines if ln["kind"] != "cut"]
+    for ln in folds:
         a, b = clip_line(ln["p"], ln["q"], (x0 - m, y0 - m, x1 + m, y1 + m))
         body.append(fold_line(a, b, ln["kind"], scale))
     for ln in lines:
+        if ln["kind"] == "cut":
+            body.append(cut_line(ln["p"], ln["q"], scale))
+    for ln in folds:
         body.append(arrow(ln["p"], ln["q"], ln["mv"], ln["kind"], scale))
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" '

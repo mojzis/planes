@@ -1,6 +1,6 @@
 import pytest
 
-from planes.fold import Model, ap, comp, inv, refl
+from planes.fold import Model, ap, area, comp, inv, refl
 
 
 def test_reflection_is_its_own_inverse():
@@ -36,3 +36,14 @@ def test_unfold_step_leaves_a_crease_but_a_flat_sheet():
     m.step("crease", [((105, -5), (105, 302), (20, 150))], unfold=True)
     assert not any(f.flipped for f in m.facets)
     assert len(m.creases) == 1
+
+
+def test_cut_takes_the_region_away_through_every_layer():
+    m = Model(210, 297)
+    m.step("half", [((105, -5), (105, 302), (20, 150))])
+    m.cut("notch", [(100, 217), (105, 217), (165, 297), (165, 310), (100, 310)], [])
+    step = m.steps[-1]
+    left = sum(area(f.cur()) for f in m.facets)
+    gone = sum(area(f.cur()) for f in step["waste"])
+    assert gone == pytest.approx(2 * 60 * 80 / 2)  # one triangle in each layer
+    assert left + gone == pytest.approx(210 * 297)
