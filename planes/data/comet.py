@@ -5,7 +5,7 @@ from planes.models import T225, _arrow_finish, halves
 from planes.spec import Spec, Stabilizers
 
 K = 22  # wing fold, mm from the middle fold
-TIP = 15  # the point folded down onto the front, mm
+TIP = 20  # the point folded down onto the front, mm
 
 
 def comet():
@@ -33,7 +33,7 @@ def comet():
         [((C, 0), (0, y), (3, 150)), ((C, 0), (W, y), (W - 3, 150))],
     )
     m.step(
-        "Fold the sharp tip down towards you by 1.5 cm, so it lies on the front. "
+        "Fold the sharp tip down towards you by 2 cm, so it lies on the front. "
         "The nose is blunt and safe now, and the little triangle holds the flaps "
         "together.",
         [((-5, TIP), (W + 5, TIP), (C, 5))],
