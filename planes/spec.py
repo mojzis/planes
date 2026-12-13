@@ -46,6 +46,16 @@ class Flaps:
 
 
 @dataclass(frozen=True)
+class Elevators:
+    """The back edge of each wing bent up (no cuts): the last ``size`` mm, by
+    ``angle`` degrees. Gets a step of its own."""
+
+    size: float
+    text: str
+    angle: float = 45
+
+
+@dataclass(frozen=True)
 class Spec:
     """One plane. ``model`` returns the fold model (see ``planes.models``).
 
@@ -68,6 +78,7 @@ class Spec:
     dihedral: float = 6
     stabilizers: Stabilizers | None = None
     flaps: Flaps | None = None
+    elevators: Elevators | None = None
     finish_view: tuple[float, float] = (120, 32)
     sheet_note: str = LAYERS_NOTE
     flat_height: float = 210

@@ -26,6 +26,7 @@ Site: <https://mojzis.github.io/planes/>
 | Albatross | landscape glider with a rolled front edge | 4 small cuts |
 | Tube | a rolled band, thrown with a spin | no |
 | Boomerang | uneven dart that curves back towards you | no |
+| Stunt Looper | heavy nose, back edges bent up: flies loops | no |
 
 ## How it works
 

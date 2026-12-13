@@ -137,6 +137,15 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
             extra.extend((0, "cut", (x, h), (x, h - f.depth), None) for x in xs)
             extra.append((0, "bend", (xs[0], h - f.depth), (xs[1], h - f.depth), None))
         extra[0] = (*extra[0][:4], "cut")
+    if e := spec.elevators:
+        ye = h - e.size
+        xe = max(v[0] for f in d["m"].facets for v in f.cur())
+        for sg in (-1, 1):
+            overlay += line_el((hg, ye), (hg + sg * (xe - hg), ye), "bend", 1.4)
+        extra.extend(
+            (0, "bend", a, b, "up")
+            for a, b in (((0, ye), (w - hg, ye)), ((hg, ye), (w, ye)))
+        )
     s = spec.stabilizers
     if s and s.sheet_from is not None:
         for sg in (-1, 1):
@@ -160,8 +169,19 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
     overlay, extra = _marks(spec, d)
     marked = wings.top(st, overlay) if overlay else None
     merged = bool(stab and not stab.own_panel)
-    done = wings.plane3d(
-        st, dihedral=spec.dihedral, winglet=wl, winglet_angle=stab.angle if stab else 80
+    angle = stab.angle if stab else 80
+    done = wings.plane3d(st, dihedral=spec.dihedral, winglet=wl, winglet_angle=angle)
+    elev = spec.elevators
+    final = (
+        wings.plane3d(
+            st,
+            dihedral=spec.dihedral,
+            winglet=wl,
+            winglet_angle=angle,
+            elevator=(d["h"] - elev.size, elev.angle),
+        )
+        if elev
+        else done
     )
     panels = [
         Panel(
@@ -186,7 +206,16 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
         panels.append(
             Panel(len(panels) + n + 1, spec.flaps.text, marked or wings.top(st))
         )
-    return panels, view(done, *spec.finish_view, 600, 330), extra
+    if elev:
+        panels.append(
+            Panel(
+                len(panels) + n + 1,
+                elev.text,
+                marked,
+                view(final, 150, 25, h=230),
+            )
+        )
+    return panels, view(final, *spec.finish_view, 600, 330), extra
 
 
 def build(spec: Spec) -> Plane:
