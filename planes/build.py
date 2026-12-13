@@ -160,7 +160,9 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
     overlay, extra = _marks(spec, d)
     marked = wings.top(st, overlay) if overlay else None
     merged = bool(stab and not stab.own_panel)
-    done = wings.plane3d(st, dihedral=spec.dihedral, winglet=wl)
+    done = wings.plane3d(
+        st, dihedral=spec.dihedral, winglet=wl, winglet_angle=stab.angle if stab else 80
+    )
     panels = [
         Panel(
             n + 1,

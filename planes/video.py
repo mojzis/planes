@@ -141,7 +141,8 @@ def _fold_lines(step) -> list:
 
 def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
     """Every picture of the video in order, and each step's result (surfs, camera)."""
-    d = _files()[0][slug].model()
+    spec = _files()[0][slug]
+    d = spec.model()
     # the optional steps (the Arrow's beak) are left out, as in the scenario
     steps = [s for s in d["m"].steps if not s["text"].startswith("Optional")]
     wings = "hinge" in d  # the last step folds the wings: shown in the plane view
@@ -163,21 +164,44 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
         state = steps[-1]["before"]
         n = len(steps)
 
-        def plane(dih, frames=1, yaw=PLANE[0]):
+        stab = spec.stabilizers
+        dih = spec.dihedral
+        wl = None
+        if stab:
+            wl = max(v[0] for f in state for v in f.cur()) - d["hinge"] - stab.size
+
+        def plane(dih, frames=1, yaw=PLANE[0], tip=None):
             surfs = iso.plane3d(
-                state, c, d["hinge"], d["near"], d["far"], dih, tab=d.get("tab")
+                state,
+                c,
+                d["hinge"],
+                d["near"],
+                d["far"],
+                dih,
+                winglet=wl if tip is not None else None,
+                winglet_angle=tip or 0,
+                tab=d.get("tab"),
             )
             return Shot(surfs, (yaw, PLANE[1]), "plane", n, frames, True)
 
         out.append(plane(-89, round(t.before * FPS)))
         k = round(t.open_wings * FPS)
-        out += [plane(-89 + 95 * ease(i / (k - 1))) for i in range(k)]
-        out.append(plane(6, round(t.after * FPS)))
+        out += [plane(-89 + (89 + dih) * ease(i / (k - 1))) for i in range(k)]
+        tip = None
+        if stab:  # then the wing tips bend up
+            out.append(plane(dih, round(t.after * FPS)))
+            k = round(t.fold * FPS)
+            out += [
+                plane(dih, tip=dih + (stab.angle - dih) * ease(i / (k - 1)))
+                for i in range(k)
+            ]
+            tip = stab.angle
+        out.append(plane(dih, round(t.after * FPS), tip=tip))
         goals.append((out[-1].surfs, PLANE))
         k = round(t.spin * FPS)
         # a slow look around, there and back
         out += [
-            plane(6, yaw=PLANE[0] + 30 * math.sin(2 * math.pi * i / k))
+            plane(dih, yaw=PLANE[0] + 30 * math.sin(2 * math.pi * i / k), tip=tip)
             for i in range(k)
         ]
     return out, goals

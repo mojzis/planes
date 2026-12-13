@@ -22,6 +22,7 @@ ORDER = [
     "arrow-lock",
     "arrow-blunt",
     "stingray",
+    "hawk",
     "albatross",
     "tube",
     "boomerang",
