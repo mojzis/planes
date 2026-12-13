@@ -8,7 +8,8 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 ## Components
 
 - `planes/fold.py`: flat-fold simulator. A `Model` holds convex facets with affine
-  maps; `step()` folds along lines and keeps a snapshot before and after each step.
+  maps; `step()` folds along lines and keeps a snapshot before and after each step; `cut()` cuts
+  through every layer and takes a convex region away (the Swallow's tail).
 - `planes/models.py`: the planes as fold steps (Arrow family, Albatross, Tube).
 - `planes/render.py`: 2D step diagrams (fold lines, arrows) and top views of the
   opened wings.
