@@ -166,11 +166,13 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
 
         stab = spec.stabilizers
         dih = spec.dihedral
+        el = spec.elevators
         wl = None
         if stab:
             wl = max(v[0] for f in state for v in f.cur()) - d["hinge"] - stab.size
 
-        def plane(dih, frames=1, yaw=PLANE[0], tip=None):
+        def plane(dih, frames=1, yaw=PLANE[0], tip=None, up=0.0):
+            elevator = (d["h"] - el.size, el.angle * up) if el and up else None
             surfs = iso.plane3d(
                 state,
                 c,
@@ -181,6 +183,7 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
                 winglet=wl if tip is not None else None,
                 winglet_angle=tip or 0,
                 tab=d.get("tab"),
+                elevator=elevator,
             )
             return Shot(surfs, (yaw, PLANE[1]), "plane", n, frames, True)
 
@@ -196,12 +199,20 @@ def shots(slug: str, t: Timing) -> tuple[list[Shot], list[tuple[list, tuple]]]:
                 for i in range(k)
             ]
             tip = stab.angle
-        out.append(plane(dih, round(t.after * FPS), tip=tip))
+        up = 0.0
+        if el:  # then the back edges bend up
+            out.append(plane(dih, round(t.after * FPS), tip=tip))
+            k = round(t.fold * FPS)
+            out += [plane(dih, tip=tip, up=ease(i / (k - 1))) for i in range(k)]
+            up = 1.0
+        out.append(plane(dih, round(t.after * FPS), tip=tip, up=up))
         goals.append((out[-1].surfs, PLANE))
         k = round(t.spin * FPS)
         # a slow look around, there and back
         out += [
-            plane(dih, yaw=PLANE[0] + 30 * math.sin(2 * math.pi * i / k), tip=tip)
+            plane(
+                dih, yaw=PLANE[0] + 30 * math.sin(2 * math.pi * i / k), tip=tip, up=up
+            )
             for i in range(k)
         ]
     return out, goals

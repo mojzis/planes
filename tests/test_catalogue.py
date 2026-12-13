@@ -26,6 +26,7 @@ ORDER = [
     "albatross",
     "tube",
     "boomerang",
+    "looper",
 ]
 LAB = ["lab-a-base", "lab-b-big-wings", "lab-c-small-wings", "lab-d-heavy-nose"]
 
@@ -116,6 +117,12 @@ def test_series_planes_get_the_series_box_and_badges():
 def test_stabilizers_get_their_own_step_or_join_the_open_step():
     assert plane("arrow").panels[-1].text.startswith("<b>Stabilizers:</b>")
     assert "<b>Stabilizers:</b>" in plane("albatross").panels[-2].text
+
+
+def test_elevators_get_their_own_step_and_bend_lines():
+    p = plane("looper")
+    assert p.panels[-1].text.startswith("<b>Elevators:</b>")
+    assert p.line_sheet.count(">up</text>") == 2
 
 
 def test_series_document_has_intro_every_plane_and_score_card():

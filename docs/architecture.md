@@ -18,7 +18,7 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 - `planes/sheets.py`: print CSS, the line legend, and the line sheet: creases that
   lie on the top, front-facing layer when they are folded.
 - `planes/data/`: one file per plane (`PLANE = Spec(...)`) or series of planes
-  (`SERIES = Series(...)`, e.g. the Arrow lab): words, fold model, stabilizers, flaps.
+  (`SERIES = Series(...)`, e.g. the Arrow lab): words, fold model, stabilizers, flaps, elevators.
   `order` sets the catalogue order. Files starting with `_` hold shared bits.
 - `planes/spec.py`: the fields a plane or series file can set.
 - `planes/build.py`: `Spec` → `Plane`: panels (text, flat SVG, 3D SVG), the "open the

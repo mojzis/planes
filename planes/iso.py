@@ -260,8 +260,8 @@ def svg(
     return f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">{"".join(out)}</svg>'
 
 
-def clip_x(piece, x0, x1):
-    g = piece.intersection(box(x0, -1e4, x1, 1e4))
+def clip_x(piece, x0, x1, y0=-1e4, y1=1e4):
+    g = piece.intersection(box(x0, y0, x1, y1))
     return [
         p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and p.area > 0.3
     ]
@@ -324,8 +324,19 @@ def step_view(step, angle=70):
 
 # ------------------------------------------------------------ finished plane
 def plane3d(
-    state, C, hinge, near, far, dihedral=6, winglet=None, winglet_angle=80, tab=None
+    state,
+    C,
+    hinge,
+    near,
+    far,
+    dihedral=6,
+    winglet=None,
+    winglet_angle=80,
+    tab=None,
+    elevator=None,
 ):
+    """The opened plane. ``elevator``: (y, angle) bends the wings behind y up by
+    angle degrees (the back edge bent up)."""
     g = 0.8
     zh = hinge - C
     cd, sd = math.cos(math.radians(dihedral)), math.sin(math.radians(dihedral))
@@ -371,8 +382,26 @@ def plane3d(
                             -q[1],
                             zh + wl * sd + (q[0] - hinge - wl) * swl,
                         )
-                    surfs.append(surf(pc, L, fr, mp, 0.25))
+                    if kind == "wing" and elevator:
+                        surfs += _elevated(pc, L, fr, mp, sgn, cd, sd, *elevator)
+                    else:
+                        surfs.append(surf(pc, L, fr, mp, 0.25))
     return surfs
+
+
+def _elevated(piece, L, fr, mp, sgn, cd, sd, y0, angle):
+    """A wing piece with the part behind y0 bent up by ``angle`` degrees."""
+    a = math.radians(angle)
+    up = (-sgn * sd, 0.0, cd)  # the wing's upper side
+    v = (up[0] * math.sin(a), -math.cos(a), up[2] * math.sin(a))
+
+    def bent(q):
+        x, y, z = mp((q[0], y0))
+        t = q[1] - y0
+        return (x + v[0] * t, y + v[1] * t, z + v[2] * t)
+
+    out = [surf(pc, L, fr, mp, 0.25) for pc in clip_x(piece, -1e4, 1e4, y1=y0)]
+    return out + [surf(pc, L, fr, bent, 0.25) for pc in clip_x(piece, -1e4, 1e4, y0)]
 
 
 def tube3d(state, W, overlap=30, strip=6, frac=1.0):
