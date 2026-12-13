@@ -82,6 +82,9 @@ def visible_creases(model):
     out = []
     for s in model.steps:
         for ln in s["lines"]:
+            if ln["kind"] == "cut":
+                out += _cut_lines(s["n"], ln)
+                continue
             covered = Polygon()
             far_line = LineString(
                 [_ext(ln["p"], ln["q"], -1000), _ext(ln["p"], ln["q"], 1000)]
@@ -104,6 +107,19 @@ def visible_creases(model):
                         continue
                     a, b = next(iter(g.coords)), list(g.coords)[-1]
                     out.append((s["n"], ln["kind"], ap(mi, a), ap(mi, b)))
+    return out
+
+
+def _cut_lines(n, ln):
+    """A cut goes through every layer: the segment on each of them, on the sheet."""
+    seg, out = LineString([ln["p"], ln["q"]]), []
+    for f in ln["state"]:
+        part = seg.intersection(Polygon(f.cur()).buffer(0))
+        mi = inv(f.M)
+        for g in getattr(part, "geoms", [part]):
+            if g.geom_type == "LineString" and g.length >= 1:
+                a, b = g.coords[0], g.coords[-1]
+                out.append((n, "cut", ap(mi, a), ap(mi, b)))
     return out
 
 
@@ -148,7 +164,8 @@ def line_sheet_svg(title, w, h, creases, extra, note) -> str:
             col = "#212529" if k == "cut" else GREEN
             els.append(_badge((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 5, lab, col))
     for n, (_, (x, y), k) in best.items():
-        els.append(_badge(x, y, n, BLUE if k == "valley" else RED))
+        col = {"valley": BLUE, "cut": "#212529"}.get(k, RED)
+        els.append(_badge(x, y, n, col))
     body = "".join(els)
     if w > h:
         body = f'<g transform="translate(210,0) rotate(90)">{body}</g>'

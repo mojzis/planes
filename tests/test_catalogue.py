@@ -25,6 +25,7 @@ ORDER = [
     "hawk",
     "albatross",
     "tube",
+    "swallow",
     "boomerang",
     "looper",
 ]
@@ -55,7 +56,11 @@ def test_landscape_sheets_are_rotated_onto_the_page():
 
 def test_only_scissor_planes_have_cut_lines():
     cuts = {p.slug for p in planes() if 'stroke="#212529"' in p.line_sheet}
-    assert cuts == {p.slug for p in planes() if p.scissors} == {"stingray", "albatross"}
+    assert (
+        cuts
+        == {p.slug for p in planes() if p.scissors}
+        == {"stingray", "albatross", "swallow"}
+    )
 
 
 def test_arrow_beak_is_optional_and_left_off_the_line_sheet():

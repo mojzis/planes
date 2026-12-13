@@ -160,6 +160,46 @@ class Model:
             new.append(Facet([ap(Mi, v) for v in mvp], comp(R, f.M), z, t))
         self.facets = new
 
+    def cut(self, text, region, cuts):
+        """One numbered step: cut through every layer along the segments ``cuts``
+        and take away the paper inside the convex polygon ``region`` (current
+        coordinates). The pieces taken away are kept in the step as ``waste``."""
+        self.n += 1
+        before = self.snapshot()
+        cx = sum(v[0] for v in region) / len(region)
+        cy = sum(v[1] for v in region) / len(region)
+        edges = list(zip(region, region[1:] + region[:1], strict=True))
+        kept, waste = [], []
+        for f in self.facets:
+            rest, Mi = f.cur(), inv(f.M)
+            for p, q in edges:
+                pos, neg, _ = split(rest, p, q)
+                inside, outside = (pos, neg) if side(p, q, (cx, cy)) > 0 else (neg, pos)
+                if area(outside) > 1e-6:
+                    kept.append(Facet([ap(Mi, v) for v in outside], f.M, f.z, f.tags))
+                rest = inside
+                if area(rest) <= 1e-6:
+                    break
+            else:
+                waste.append(Facet([ap(Mi, v) for v in rest], f.M, f.z, f.tags))
+        self.facets = kept
+        lines = [
+            dict(p=p, q=q, mv=None, kind="cut", filt=None, state=before)
+            for p, q in cuts
+        ]
+        self.steps.append(
+            dict(
+                n=self.n,
+                before=before,
+                lines=lines,
+                unfold=False,
+                text=text,
+                after=self.snapshot(),
+                art=None,
+                waste=waste,
+            )
+        )
+
     def note(self, text, art=None):
         """A step with no fold (e.g. 'open the wings')."""
         self.n += 1

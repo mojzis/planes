@@ -242,7 +242,7 @@ def build(spec: Spec) -> Plane:
         width=w,
         height=h,
         finished=finished,
-        scissors=spec.flaps is not None,
+        scissors=spec.flaps is not None or any("waste" in s for s in m.steps),
         box=spec.box,
         series=spec.series,
     )

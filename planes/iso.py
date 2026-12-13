@@ -281,7 +281,28 @@ def rot_axis(p, a, u, ang):
     return (r[0] + a[0], r[1] + a[1], r[2] + a[2])
 
 
+def _cut_view(step, angle):
+    """A cut: the paper left, and the cut-off pieces lifted and slid away from it
+    (further for a larger `angle`, as a fold turns further)."""
+    stay = [Layer(f.cur(), f.flipped, f.z) for f in step["after"]]
+    waste = [Layer(f.cur(), f.flipped, f.z) for f in step["waste"]]
+    pts = [v for L in stay for v in L.poly]
+    wpts = [v for L in waste for v in L.poly]
+    cx, cy = sum(v[0] for v in pts) / len(pts), sum(v[1] for v in pts) / len(pts)
+    wx, wy = sum(v[0] for v in wpts) / len(wpts), sum(v[1] for v in wpts) / len(wpts)
+    dx, dy = norm((wx - cx, wy - cy, 0))[:2]
+    t = angle / 180
+    d, lift = 45 * t, 25 * t
+    flat = lambda q: (q[0], -q[1], 0.0)
+    away = lambda q: (q[0] + dx * d, -(q[1] + dy * d), lift)
+    return [surf(p, L, fr, flat, 0.3) for p, L, fr in exposed(stay)] + [
+        surf(p, L, fr, away, 0.3) for p, L, fr in exposed(waste)
+    ]
+
+
 def step_view(step, angle=70):
+    if "waste" in step:
+        return _cut_view(step, angle)
     st = step["before"]
     stay, groups = [], []
     movers = {}

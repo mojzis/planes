@@ -247,7 +247,7 @@ def _card(n: int, goals, pal: Palette) -> str:
     )
 
 
-DASH = {"valley": "10 7", "mountain": "14 5 3 5"}
+DASH = {"valley": "10 7", "mountain": "14 5 3 5", "cut": "none"}
 
 
 def _frame(shot: Shot, bounds, card: str, pal: Palette) -> str:
