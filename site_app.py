@@ -17,6 +17,7 @@ from markupsafe import Markup
 from planes.catalogue import Plane, planes, series, series_planes
 from planes.printing import COUNT, card_path, panel_html, write_build_files
 from planes.sheets import defs, legend
+from planes.youtube import CHANNEL, POSTERS, video_id
 
 
 def _intro(plane: Plane) -> str:
@@ -93,6 +94,8 @@ class PlanesApp(deedum.App):
             "defs": Markup(defs(plane.width, plane.height)),  # noqa: S704
             "box": Markup(plane.box or ""),  # noqa: S704
             "back": self.series.get(f"{plane.series}/"),
+            "video": video_id(plane.slug),
+            "poster": (POSTERS / f"{plane.slug}.jpg").exists(),
         }
 
     @staticmethod
@@ -115,6 +118,7 @@ class PlanesApp(deedum.App):
                 for s in self.series.values()
             ],
             "legend": Markup(legend()),  # noqa: S704
+            "channel": CHANNEL,
         }
 
     def after_build(self, out: Path) -> None:

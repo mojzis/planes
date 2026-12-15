@@ -3,11 +3,16 @@
 `uv run python -m planes.youtube` writes them; `dilna video publish-file videos/*/`
 sends `_video/<slug>-night.mp4` with them (dílna adr 0031, planes decision 0007).
 Titles are written by hand; the rest comes from the plane's data, like the page.
+
+The site embeds each plane's video (`video_id`) behind a poster, the video's last
+frame: `uv run python -m planes.youtube posters` writes them to `static/posters/`
+from the rendered `_video/<slug>-night.mp4` (ffmpeg).
 """
 
 import importlib
 import pkgutil
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +22,8 @@ import planes.data
 
 SITE = "https://mojzis.github.io/planes"
 ROOT = Path(__file__).resolve().parent.parent
+CHANNEL = "https://www.youtube.com/@foldandflyplanes"
+POSTERS = ROOT / "static" / "posters"
 
 # slug -> title. Only planes whose video shows something of its own: the Glider lab's
 # A-C fold the same as the Albatross (the flaps are cut after folding), so they
@@ -131,6 +138,30 @@ def write() -> list[Path]:
     return written
 
 
+def video_id(slug: str, root: Path = ROOT) -> str | None:
+    """The YouTube id of the plane's video: the newest live upload, not private."""
+    path = root / "videos" / slug / "published.yaml"
+    if not path.exists():
+        return None
+    sent = (yaml.safe_load(path.read_text()) or {}).get("en") or []
+    live = [e for e in sent if not e.get("deleted") and e.get("privacy") != "private"]
+    return live[-1]["id"] if live else None
+
+
+def posters() -> list[Path]:
+    """The last frame of each video, the finished plane, as the page's poster."""
+    POSTERS.mkdir(parents=True, exist_ok=True)
+    written = []
+    for slug in TITLES:
+        out = POSTERS / f"{slug}.jpg"
+        video = ROOT / "_video" / f"{slug}-night.mp4"
+        cmd = ["ffmpeg", "-v", "error", "-y", "-sseof", "-0.3", "-i", str(video)]
+        cmd += ["-frames:v", "1", "-vf", "scale=960:-1", "-q:v", "4", str(out)]
+        subprocess.run(cmd, check=True)  # noqa: S603
+        written.append(out)
+    return written
+
+
 if __name__ == "__main__":
-    for path in write():
+    for path in posters() if sys.argv[1:] == ["posters"] else write():
         sys.stdout.write(f"{path.relative_to(ROOT)}\n")
