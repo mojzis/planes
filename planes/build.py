@@ -13,7 +13,7 @@ from typing import Any
 from . import iso, render
 from .render import state_svg, wing_views
 from .sheets import line_el, line_sheet_svg, visible_creases
-from .spec import Spec
+from .spec import A4, Paper, Spec
 
 render.DECO_ID = "back"
 
@@ -46,6 +46,7 @@ class Plane:
     scissors: bool = False
     box: str | None = None  # extra box under the title, as HTML
     series: str | None = None
+    paper: Paper = A4
 
     @property
     def name(self) -> str:
@@ -58,9 +59,9 @@ def view(surfs, yaw=-18, pitch=52, w=300, h=190, **kw) -> str:
     return iso.svg(surfs, yaw, pitch, w, h, **kw)
 
 
-def _text(step) -> str:
+def _text(step, paper: Paper) -> str:
     txt = html.escape(step["text"]).replace("Optional beak:", "<b>Beak:</b>")
-    return ("Start with a plain A4 sheet. " + txt) if step["n"] == 1 else txt
+    return f"Start with {paper.name}. {txt}" if step["n"] == 1 else txt
 
 
 def _optional(step) -> bool:
@@ -112,7 +113,7 @@ def _step_panels(spec: Spec, d: dict[str, Any]) -> list[Panel]:
         else:
             v = view(iso.step_view(s))
         flat = state_svg(s["before"], "back", 300, spec.flat_height, s["lines"])
-        panels.append(Panel(s["n"], _text(s), flat, v, optional=opt))
+        panels.append(Panel(s["n"], _text(s, spec.paper), flat, v, optional=opt))
     return panels
 
 
@@ -238,11 +239,21 @@ def build(spec: Spec) -> Plane:
         badges=list(spec.badges),
         tips=spec.tips,
         panels=panels + more,
-        line_sheet=line_sheet_svg(spec.title, w, h, creases, extra, spec.sheet_note),
+        line_sheet=line_sheet_svg(
+            spec.title,
+            w,
+            h,
+            creases,
+            extra,
+            spec.sheet_note,
+            outline=m.steps[0]["before"] if spec.paper.outline else None,
+            turn=spec.sheet_turn,
+        ),
         width=w,
         height=h,
         finished=finished,
         scissors=spec.flaps is not None or any("waste" in s for s in m.steps),
         box=spec.box,
         series=spec.series,
+        paper=spec.paper,
     )

@@ -22,7 +22,7 @@ from planes.youtube import CHANNEL, POSTERS, video_id
 
 def _intro(plane: Plane) -> str:
     steps = sum(1 for p in plane.panels if p.n)
-    return f"{plane.sub} {steps} steps, one A4 sheet."
+    return f"{plane.sub} {steps} steps, {plane.paper.short}."
 
 
 class PlanesApp(deedum.App):

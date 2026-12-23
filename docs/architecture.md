@@ -10,7 +10,8 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 - `planes/fold.py`: flat-fold simulator. A `Model` holds convex facets with affine
   maps; `step()` folds along lines and keeps a snapshot before and after each step; `cut()` cuts
   through every layer and takes a convex region away (the Swallow's tail).
-- `planes/models.py`: the planes as fold steps (Arrow family, Albatross, Tube).
+- `planes/models.py`: the planes as fold steps (Arrow family, Albatross, Tube), and
+  `diamond()`, a square turned corner-up for planes folded on the diagonal.
 - `planes/render.py`: 2D step diagrams (fold lines, arrows) and top views of the
   opened wings.
 - `planes/iso.py`: 3D views. Each stack of layers is reduced to its exposed surfaces,
@@ -21,7 +22,8 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 - `planes/data/`: one file per plane (`PLANE = Spec(...)`) or series of planes
   (`SERIES = Series(...)`, e.g. the Arrow lab): words, fold model, stabilizers, flaps, elevators.
   `order` sets the catalogue order. Files starting with `_` hold shared bits.
-- `planes/spec.py`: the fields a plane or series file can set.
+- `planes/spec.py`: the fields a plane or series file can set, including the
+  `Paper` it is folded from (A4, or `origami(cm)` squares: decision 0008).
 - `planes/build.py`: `Spec` → `Plane`: panels (text, flat SVG, 3D SVG), the "open the
   wings", stabilizer and flap steps, finished picture, line sheet. A plane that is not
   a wing plane (the Tube) passes its own `finish`.

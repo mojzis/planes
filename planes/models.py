@@ -1,6 +1,6 @@
 import math
 
-from .fold import Model
+from .fold import Facet, Model
 
 T225 = math.tan(math.radians(22.5))
 
@@ -263,3 +263,16 @@ def dart(k=16):
     )
     _arrow_finish(m, C, H, near, far, k)
     return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
+
+
+def diamond(side):
+    """A square sheet of ``side`` mm turned so a corner points up.
+
+    The model's box is the diagonal both ways; the middle crease is ``x = w / 2``,
+    as on the A4 planes, so the wing steps work the same.
+    """
+    d = side * math.sqrt(2)
+    m = Model(d, d)
+    c = d / 2
+    m.facets = [Facet([(c, 0), (d, c), (c, d), (0, c)])]
+    return m

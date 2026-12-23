@@ -53,8 +53,8 @@ def steps_pages(plane: Plane) -> list[str]:
         last = i == len(chunks) - 1
         tail = legend() + (f'<div class="tips">{plane.tips}</div>' if last else "")
         foot = (
-            '<div class="foot"><span>No printer? These steps work with any plain A4 '
-            "sheet. The line sheet is a separate PDF.</span>"
+            f'<div class="foot"><span>{plane.paper.note} The line sheet is a '
+            "separate PDF.</span>"
             f"<span>{i + 1} / {len(chunks)}</span></div>"
         )
         pages.append(

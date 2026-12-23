@@ -11,7 +11,7 @@
 <div class="downloads">
 <a class="dl" href="{{ url(plane.slug + '/' + plane.slug + '-steps.pdf') }}"><b>Steps</b> PDF<small>the pictures below, on A4</small></a>
 <a class="dl" href="{{ url(plane.slug + '/' + plane.slug + '-lines.pdf') }}"><b>Line sheet</b> PDF<small>print it, fold on the lines{% if plane.scissors %}, cut the black ones{% endif %}</small></a>
-<p class="note">No printer? The steps work with any plain A4 sheet: the sizes are in cm.</p>
+<p class="note">{{ plane.paper.note }}</p>
 </div>
 </div>
 <h2>Steps</h2>
