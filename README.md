@@ -9,7 +9,8 @@ a 3D view per step) and two A4 PDFs:
   black ones. Only the creases on the top layer are printed; folds through several
   layers are on the steps sheet.
 
-No printer? The steps give every size in cm, so a plain A4 sheet works.
+No printer? The steps give every size in cm, so a plain A4 sheet works. The
+origami-paper planes start from a 15 or 10 cm square instead.
 
 Site: <https://mojzis.github.io/planes/>
 
@@ -30,6 +31,9 @@ Site: <https://mojzis.github.io/planes/>
 | Ring Glider | a short, stiff two-layer ring with a heavy nose band | no |
 | Boomerang | uneven dart that curves back towards you | no |
 | Stunt Looper | heavy nose, back edges bent up: flies loops | no |
+| Kite Dart | 15 cm origami square, the classic kite-base dart (not test-flown yet) | no |
+| Mini Kite Dart | the Kite Dart from a 10 cm square (not test-flown yet) | no |
+| Square Glider | 15 cm origami square, rolled front edge (not test-flown yet) | no |
 
 Two series of planes that each change one thing, with a score card: the **Arrow lab**
 (wing size, nose weight) and the **Glider lab** (Albatross with no flaps, big flaps,

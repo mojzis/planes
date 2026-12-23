@@ -12,6 +12,43 @@ from typing import Any
 
 Model = Callable[[], dict[str, Any]]
 
+
+@dataclass(frozen=True)
+class Paper:
+    """The sheet a plane is folded from.
+
+    ``name`` starts step 1 ("Start with ..."), ``short`` ends the page intro, ``note``
+    sits under the downloads. With ``outline`` the line sheet draws the edge of the
+    sheet, to cut out of an A4 print.
+    """
+
+    name: str
+    short: str
+    note: str
+    outline: bool = False
+
+
+A4 = Paper(
+    "a plain A4 sheet",
+    "one A4 sheet",
+    "No printer? The steps work with any plain A4 sheet: the sizes are in cm.",
+)
+
+
+TIMES = "\N{MULTIPLICATION SIGN}"
+
+
+def origami(cm: int) -> Paper:
+    """A square of origami paper, ``cm`` on each side."""
+    return Paper(
+        f"a {cm} {TIMES} {cm} cm square of origami paper",
+        f"one {cm} cm origami square",
+        f"Fold it from {cm} {TIMES} {cm} cm origami paper. No origami paper? Print the "
+        "line sheet and cut out the square.",
+        outline=True,
+    )
+
+
 LAYERS_NOTE = "Some later folds go through layers: follow the steps pages."
 CUT_NOTE = "Cut the black lines with a grown-up."
 
@@ -85,6 +122,8 @@ class Spec:
     finish: Callable[[dict[str, Any]], tuple[list[Any], str]] | None = None
     box: str | None = None  # extra HTML box under the title (series planes)
     series: str | None = None  # slug of the series the plane belongs to
+    paper: Paper = A4
+    sheet_turn: float = 0  # degrees the line sheet turns the model (a diamond: 45)
 
 
 @dataclass(frozen=True)

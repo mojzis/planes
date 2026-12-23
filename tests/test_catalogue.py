@@ -30,6 +30,9 @@ ORDER = [
     "ring-glider",
     "boomerang",
     "looper",
+    "kite-dart",
+    "kite-dart-mini",
+    "square-glider",
 ]
 LAB = ["lab-a-base", "lab-b-big-wings", "lab-c-small-wings", "lab-d-heavy-nose"]
 GLIDER = [
@@ -55,6 +58,22 @@ def test_line_sheet_has_creases_and_a_footer(slug):
     sheet = plane(slug).line_sheet
     assert sheet.count("<line ") >= 3
     assert f"{plane(slug).title}: fold with this side up." in sheet
+
+
+def test_origami_planes_start_from_their_square():
+    dart = plane("kite-dart")
+    assert dart.panels[0].text.startswith(
+        "Start with a 15 \N{MULTIPLICATION SIGN} 15 cm"
+    )
+    assert plane("kite-dart-mini").panels[0].text.startswith("Start with a 10 ")
+    assert plane("arrow").panels[0].text.startswith("Start with a plain A4 sheet.")
+    assert round(dart.width) == 212  # the diagonal of the square
+
+
+def test_origami_line_sheets_outline_the_square():
+    assert "rotate(45)" in plane("kite-dart").line_sheet
+    assert "Cut out the square first." in plane("square-glider").line_sheet
+    assert "Cut out the square" not in plane("arrow").line_sheet
 
 
 def test_landscape_sheets_are_rotated_onto_the_page():

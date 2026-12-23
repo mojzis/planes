@@ -152,8 +152,12 @@ def _badge(x, y, label, col=BLUE):
     )
 
 
-def line_sheet_svg(title, w, h, creases, extra, note) -> str:
-    """A4 line sheet as SVG; landscape models are rotated to fill the portrait page."""
+def line_sheet_svg(title, w, h, creases, extra, note, outline=None, turn=0) -> str:
+    """A4 line sheet as SVG; landscape models are rotated to fill the portrait page.
+
+    ``outline`` (the facets of the flat sheet) draws the edge of a sheet smaller than
+    A4, turned by ``turn`` degrees and centred on the page, to cut out.
+    """
     els, best = [], {}
     for n, k, a, b in creases:
         els.append(line_el(a, b, k))
@@ -169,7 +173,19 @@ def line_sheet_svg(title, w, h, creases, extra, note) -> str:
         col = {"valley": BLUE, "cut": "#212529"}.get(k, RED)
         els.append(_badge(x, y, n, col))
     body = "".join(els)
-    if w > h:
+    if outline is not None:
+        edge = "".join(
+            '<polygon points="'
+            + " ".join(f"{x:.2f},{y:.2f}" for x, y in f.poly)
+            + '" fill="none" stroke="#adb5bd" stroke-width="0.4"/>'
+            for f in outline
+        )
+        body = (
+            f'<g transform="translate(105,140) rotate({turn:g}) '
+            f'translate({-w / 2:.2f},{-h / 2:.2f})">{edge}{body}</g>'
+        )
+        note = "Cut out the square first."
+    elif w > h:
         body = f'<g transform="translate(210,0) rotate(90)">{body}</g>'
         note = "Hold the page sideways, right-hand edge at the top. " + note
     foot = (
