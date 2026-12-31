@@ -27,8 +27,7 @@ other planes may follow.
 - **No hidden numbers:** every badge on a line sheet takes the spot nearest the middle
   of its line that keeps 8.5 mm from the others (step 1 and step 4 share the middle
   crease).
-- **Short label:** a series plane's sheet says only `LAB A` (`Series.short` + letter)
-  at the bottom.
+- **Short label:** a series plane's sheet says only `LAB A` (`Series.short` + letter).
 - **Stabilizers on every Arrow lab plane:** 1.5 cm, with their bend line on the sheet
   wherever it lies on the printed side (`Stabilizers.sheet_from="auto"`). Plane D's
   pointed tips are covered by flaps, so its sheet has no line. The score card's
@@ -37,5 +36,5 @@ other planes may follow.
   7.5 cm behind the nose, just above the bottom of the body. That is where the boys
   cut it on Lab A (under fold 2's number on the sheet). The spot is under a flap
   printed side in, so the dot is meant to show through the paper. Untested.
-- **Label** `LAB A` sits at the bottom middle of the sheet, with a white halo over the
-  lines.
+- **Label** `LAB A` sits on the left wing near the back, on the printed side
+  (`build.wing_spot`), moved up the wing when a number, mark or cut is in the way.

@@ -3,7 +3,7 @@
 import math
 from itertools import pairwise
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from .fold import Facet, ap, area, inv, refl, side, split
@@ -281,6 +281,26 @@ def target_el(a, b) -> str:
     )
 
 
+def _wing_label(label, at, taken, marks, extra) -> str:
+    """The plane's name at ``at``, moved up the wing until clear of numbers, landing
+    marks and cuts."""
+    lx, ly = at
+    clutter = unary_union(
+        [Point(u, v).buffer(3.6) for u, v in taken]
+        + [LineString([a, b]) for _n, a, b, _spot in marks]
+        + [LineString([a, b]) for _n, _k, a, b, _lab in extra]
+    )
+    half = 2.2 * len(label)  # mm: the text is about 4 mm a letter, plus a gap
+    while clutter.intersects(
+        Polygon.from_bounds(lx - half, ly - 6, lx + half, ly + 2.5)
+    ):
+        ly -= 6
+    return (
+        f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="6" font-weight="900" '
+        f'fill="#868e96" text-anchor="middle" font-family="Inter">{label}</text>'
+    )
+
+
 def line_sheet_svg(
     title,
     w,
@@ -293,6 +313,7 @@ def line_sheet_svg(
     targets=(),
     dots=(),
     label=None,
+    label_at=None,
 ) -> str:
     """A4 line sheet as SVG; landscape models are rotated to fill the portrait page.
 
@@ -300,7 +321,7 @@ def line_sheet_svg(
     A4, turned by ``turn`` degrees and centred on the page, to cut out. ``targets``
     (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are black
     marks (the rubber band notch). ``label`` replaces the long footer with a short
-    name in the corner (``LAB A``).
+    name (``LAB A``), at ``label_at`` (sheet coordinates: on a wing) or at the bottom.
     """
     els, best, taken = [], {}, list(dots)  # numbers keep clear of the dots too
     marks = [(n, *landing_mark(a, b, w / 2)) for n, a, b in targets]
@@ -324,6 +345,8 @@ def line_sheet_svg(
     els += [
         f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.2" fill="#212529"/>' for x, y in dots
     ]
+    if label and label_at:
+        els.append(_wing_label(label, label_at, taken, marks, extra))
     body = "".join(els)
     if outline is not None:
         edge = "".join(
@@ -340,7 +363,9 @@ def line_sheet_svg(
     elif w > h:
         body = f'<g transform="translate(210,0) rotate(90)">{body}</g>'
         note = "Hold the page sideways, right-hand edge at the top. " + note
-    if label:
+    if label and label_at:
+        foot = ""
+    elif label:
         foot = (
             '<text x="105" y="290" font-size="6" font-weight="900" fill="#868e96" '
             'text-anchor="middle" stroke="#fff" stroke-width="1.6" '
