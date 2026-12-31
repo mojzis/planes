@@ -40,7 +40,7 @@ SERIES = Series(
         sheet_from="auto",
     ),
     notch="<b>Rubber band notch:</b> find the black dot near the bottom of the "
-    "body, a third of the way back from the nose (it shows through the paper). "
+    "body, 7.5 cm behind the nose (it shows through the paper). "
     "With a grown-up, cut a 5 mm slot up into the body there (red), slanting "
     "towards the nose. Put tape over the spot first so it doesn't tear.",
     experiments=(
