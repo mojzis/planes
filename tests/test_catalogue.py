@@ -87,7 +87,7 @@ def test_line_sheet_numbers_never_cover_each_other(slug):
 @pytest.mark.parametrize("slug", LAB)
 def test_lab_sheets_show_where_the_edges_land(slug):
     sheet = plane(slug).line_sheet
-    assert sheet.count(f'stroke="{TARGET}" stroke-width="3.2"') >= 2
+    assert sheet.count(f'stroke="{TARGET}" stroke-width="0.3"') >= 2
     assert sheet.count('r="2.2" fill="#212529"') == 2  # the notch, one dot a side
 
 
