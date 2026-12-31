@@ -7,6 +7,7 @@ fold of a wing plane is shown on the folded plane instead, and an ``Optional`` s
 """
 
 import html
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -111,6 +112,18 @@ def _near_top(d: dict[str, Any], st, seg) -> list:
 
 
 NOTCH_BACK = 75
+
+
+def wing_spot(d: dict[str, Any], st) -> tuple[float, float] | None:
+    """A place for the plane's name on the left wing, near the back, on the printed
+    side: the middle of the widest stretch of the top layer 1 cm from the tail."""
+    y = d["h"] - 10
+    tip = max(v[0] for f in st for v in f.cur())
+    parts = _near_top(d, st, [(d["hinge"] + 2, y), (tip, y)])
+    if not parts:
+        return None
+    a, b, _, _ = max(parts, key=lambda t: math.dist(t[0], t[1]))
+    return d["w"] - (a[0] + b[0]) / 2, y + 2
 
 
 def notch_spot(d: dict[str, Any], st) -> tuple[tuple, tuple]:
@@ -314,6 +327,7 @@ def build(spec: Spec) -> Plane:
             targets=landing_targets(m) if spec.targets else (),
             dots=dots,
             label=spec.sheet_label,
+            label_at=wing_spot(d, m.steps[-1]["before"]) if "hinge" in d else None,
         ),
         width=w,
         height=h,
