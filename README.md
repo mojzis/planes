@@ -36,7 +36,7 @@ Site: <https://mojzis.github.io/planes/>
 | Square Glider | 15 cm origami square, rolled front edge (not test-flown yet) | no |
 
 Two series of planes that each change one thing, with a score card: the **Arrow lab**
-(wing size, nose weight) and the **Glider lab** (Albatross with no flaps, big flaps,
+(wing size, nose weight, a big-wing heavy nose) and the **Glider lab** (Albatross with no flaps, big flaps,
 wings in a V).
 
 ## How it works

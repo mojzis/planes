@@ -6,15 +6,15 @@ SERIES = Series(
     file="arrow-lab",
     order=10,
     title="ARROW LAB",
-    intro="Four paper planes that are almost the same. Each one changes "
+    intro="Five paper planes that are almost the same. Each one changes "
     "<b>one thing</b>, so you can find out what makes a plane fly far.",
-    description="Four almost identical paper planes, each changing one thing: find "
+    description="Five almost identical paper planes, each changing one thing: find "
     "out what makes a plane fly far.",
     teaser_title="Be a plane scientist",
-    teaser="Four almost identical planes, each changing one thing: wing size, nose "
+    teaser="Five almost identical planes, each changing one thing: wing size, nose "
     "weight. Guess, fly, compare, with a score card to fill in.",
     howto="<b>How to be a plane scientist</b><ol>"
-    "<li>Fold plane A first, then B, C and D. Write the letter on each.</li>"
+    "<li>Fold plane A first, then B, C, D and E. Write the letter on each.</li>"
     "<li>Before you throw, <b>guess</b>: which will fly farthest? Write it down.</li>"
     "<li>Throw each plane 3 times from the same spot, the same way. Count your steps "
     "to where it lands.</li>"
@@ -90,6 +90,17 @@ SERIES = Series(
             "too).",
             guess="Does a heavy nose fly farther, or does it dive?",
             model=lambda: arrow(beak=False),
+        ),
+        SeriesPlane(
+            slug="lab-e-big-wing-arrow",
+            letter="E",
+            title="BIG-WING ARROW",
+            sub="Folded like plane D, but the last fold runs from the nose point to "
+            "the bottom corner, so the wings stay big.",
+            changed="Same heavy nose start as D, about 40% more wing.",
+            guess="Compare it with D: do bigger wings make a heavy nose glide farther?",
+            model=lambda: arrow(beak=False, big_wings=True),
+            badges=("Not test-flown yet",),
         ),
     ),
 )

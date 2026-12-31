@@ -45,6 +45,7 @@ h1 { font-weight: 900; font-size: 26pt; margin: 0; letter-spacing: -0.5px }
 .exp { margin: -2mm 0 3mm; background: #e7f5ff; border-radius: 2.5mm; padding: 2mm 3mm;
   font-size: 9.5pt; line-height: 1.4 }
 .labgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 4mm }
+.labgrid.three { grid-template-columns: 1fr 1fr 1fr }
 .labcard { border: 0.4mm solid #dee2e6; border-radius: 3mm; padding: 2mm 3mm; font-size: 10pt }
 .labcard span { color: #495057; font-size: 9pt }
 .labcard svg { width: 100%; height: auto }
