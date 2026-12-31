@@ -105,10 +105,10 @@ class _Wings:
         return views["top"]
 
 
-def _near_top(d: dict[str, Any], st, seg) -> list:
+def _near_top(d: dict[str, Any], st, seg, back_too=False) -> list:
     """Parts of a segment (folded-in-half coordinates) on the near half's top layer,
-    printed side up: the side the line sheet is printed on."""
-    return on_top([f for f in st if d["near"](f)], LineString(seg))
+    printed side up (the side the line sheet is printed on), or either side up."""
+    return on_top([f for f in st if d["near"](f)], LineString(seg), back_too=back_too)
 
 
 NOTCH_BACK = 75
@@ -212,9 +212,13 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
             overlay += line_el(
                 (hg + sg * (x - hg), 0), (hg + sg * (x - hg), h), "bend", 1.4
             )
-        for a, b, _, _ in _near_top(d, st, [(x, -5), (x, h + 5)]):
-            extra.append((0, "bend", a, b, "tip"))
-            extra.append((0, "bend", (w - a[0], a[1]), (w - b[0], b[1]), "tip"))
+        seg, kind = [(x, -5), (x, h + 30)], "bend"
+        parts = _near_top(d, st, seg)
+        if not parts:  # the tips are under a flap: print on its inside, solid
+            parts, kind = _near_top(d, st, seg, back_too=True), "through"
+        for a, b, _, _ in parts:
+            extra.append((0, kind, a, b, "tip"))
+            extra.append((0, kind, (w - a[0], a[1]), (w - b[0], b[1]), "tip"))
     elif s and s.sheet_from is not None:
         for sg in (-1, 1):
             x = hg + sg * (w - hg - s.size)

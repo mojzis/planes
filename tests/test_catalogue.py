@@ -19,7 +19,7 @@ from planes.printing import (
     sheet_document,
     steps_document,
 )
-from planes.sheets import TARGET, landing_targets
+from planes.sheets import GREEN, TARGET, landing_targets
 from planes.spec import Flaps, Spec, Stabilizers
 
 ORDER = [
@@ -113,6 +113,8 @@ def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 4
     assert [x.optional for x in panels if "notch:" in x.text] == [True] * 4
     assert "tip</text>" in plane("lab-a-base").line_sheet
+    heavy = plane("lab-d-heavy-nose").line_sheet  # tips under a flap: solid line
+    assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 2
 
 
 def test_origami_planes_start_from_their_square():

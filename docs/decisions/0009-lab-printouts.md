@@ -30,7 +30,8 @@ other planes may follow.
 - **Short label:** a series plane's sheet says only `LAB A` (`Series.short` + letter).
 - **Stabilizers on every Arrow lab plane:** 1.5 cm, with their bend line on the sheet
   wherever it lies on the printed side (`Stabilizers.sheet_from="auto"`). Plane D's
-  pointed tips are covered by flaps, so its sheet has no line. The score card's
+  pointed tips are covered by a flap, so its line is printed on the flap's inside,
+  solid and thicker, to show through (like the notch dot; untested). The score card's
   stabilizer experiment became "No stabilizers".
 - **Rubber band notch** (`Spec.notch`): an optional step and a black dot on each side,
   7.5 cm behind the nose, just above the bottom of the body. That is where the boys
