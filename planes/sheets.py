@@ -3,7 +3,7 @@
 import math
 from itertools import pairwise
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from .fold import Facet, ap, area, inv, refl, side, split
@@ -176,31 +176,19 @@ def on_top(facets, geom, min_len=3.0):
     return out
 
 
-def _on_crease(a, b, creases, tol=0.6):
-    """The part of segment ab that runs along one of ``creases``, or None."""
-    seg, best = LineString([a, b]), None
-    for c, d in creases:
-        if seg.length < 1 or LineString([c, d]).length < 1:
-            continue
-        line = _far(c, d)
-        if line.distance(Point(a)) > tol or line.distance(Point(b)) > tol:
-            continue
-        part = seg.intersection(LineString([c, d]).buffer(tol))
-        if not part.is_empty and part.length > (best.length if best else 3):
-            best = part
-    if best is None or best.geom_type != "LineString":
-        return None
-    return best.coords[0], best.coords[-1]
-
-
 def landing_targets(model):
     """Where the edge moved by each valley fold lands, on the sheet: ``(n, a, b)``.
 
-    Only the parts that run along a crease are kept (the middle crease a corner is
-    folded to, the next fold line an edge is rolled to); the rest of a moved edge
-    would only add noise. Mountain folds land behind, out of sight.
+    For the corner folds of a dart that is the side edge of the sheet, landing on a
+    line across the sheet. Parts on the middle crease (where the folded edges meet)
+    and on the edge of the sheet are left out: they only crowd the middle.
     """
-    creases = [(a, b) for _n, _k, a, b in model.creases]
+    w, h = model.w, model.h
+    skip = (
+        LineString([(w / 2, -1), (w / 2, h + 1)])
+        .union(Polygon([(0, 0), (w, 0), (w, h), (0, h)]).exterior)
+        .buffer(0.8)
+    )
     out = []
     for s in model.steps:
         if s["unfold"]:
@@ -227,27 +215,8 @@ def landing_targets(model):
             edges = unary_union(moved).buffer(-0.01).boundary
             edges = edges.difference(_far(p, q).buffer(0.3))
             for a, b, _, _ in on_top(stay, edges):
-                if hit := _on_crease(a, b, creases):
-                    out.append((s["n"], *hit))
-    return _merge(out)
-
-
-def _merge(targets):
-    """One band per fold and line: the left and right fold of a step often land on
-    the same crease, in pieces."""
-    out: list = []
-    for n, a, b in targets:
-        for i, (m, c, d) in enumerate(out):
-            line = _far(c, d)
-            if m != n or max(line.distance(Point(a)), line.distance(Point(b))) > 0.6:
-                continue
-            seg = LineString([c, d]).union(LineString([a, b])).buffer(0.01)
-            if seg.geom_type == "Polygon":  # they touch or overlap
-                ends = sorted([c, d, a, b], key=lambda v, ln=line: ln.project(Point(v)))
-                out[i] = (n, ends[0], ends[-1])
-                break
-        else:
-            out.append((n, a, b))
+                seg = LineString([a, b]).difference(skip)
+                out += [(s["n"], c, d) for c, d in _pieces(seg) if math.dist(c, d) >= 8]
     return out
 
 
@@ -325,7 +294,7 @@ def line_sheet_svg(
     marks (the rubber band notch). ``label`` replaces the long footer with a short
     name in the corner (``LAB A``).
     """
-    els, best, taken = [], {}, []
+    els, best, taken = [], {}, list(dots)  # numbers keep clear of the dots too
     els += [target_el(a, b) for _n, a, b in targets]
     for n, k, a, b in creases:
         els.append(line_el(a, b, k))
@@ -363,8 +332,9 @@ def line_sheet_svg(
         note = "Hold the page sideways, right-hand edge at the top. " + note
     if label:
         foot = (
-            '<text x="6" y="291" font-size="6" font-weight="900" fill="#868e96" '
-            f'font-family="Inter">{label}</text>'
+            '<text x="105" y="290" font-size="6" font-weight="900" fill="#868e96" '
+            'text-anchor="middle" stroke="#fff" stroke-width="1.6" '
+            f'paint-order="stroke" font-family="Inter">{label}</text>'
         )
     else:
         foot = (

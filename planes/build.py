@@ -110,14 +110,17 @@ def _near_top(d: dict[str, Any], st, seg) -> list:
     return on_top([f for f in st if d["near"](f)], LineString(seg))
 
 
+NOTCH_BACK = 75
+
+
 def notch_spot(d: dict[str, Any], st) -> tuple[tuple, tuple]:
-    """Where the rubber band notch goes: on the bottom of the body, a third of the way
-    back from the nose. Returns (sheet point, folded point) of a dot just above the
+    """Where the rubber band notch goes: on the bottom of the body, ``NOTCH_BACK`` mm
+    behind the nose (where the boys cut it on Lab A: under fold 2's number). Returns (sheet point, folded point) of a dot just above the
     bottom edge, on the outside layer there. That layer may show its back: the
     solid dot then shows through the paper. The far side gets the mirror image."""
     ys = [v[1] for f in st for v in f.cur()]
     nose = min(ys)
-    y = nose + (d["h"] - nose) / 3
+    y = nose + NOTCH_BACK
     x = d["w"] / 2 + min(4.0, (d["hinge"] - d["w"] / 2) / 2)
     pt = Point(x, y)
     top = max(

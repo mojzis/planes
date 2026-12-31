@@ -91,13 +91,21 @@ def test_lab_sheets_show_where_the_edges_land(slug):
     assert sheet.count('r="2.2" fill="#212529"') == 2  # the notch, one dot a side
 
 
-def test_landing_bands_lie_on_the_middle_crease():
+def test_corner_folds_land_the_side_edge_across_the_sheet():
     lab_a = build(lab().specs()[0])
     assert lab_a.targets
-    m = dart(16)["m"]
-    bands = landing_targets(m)
-    assert [n for n, _, _ in bands] == [2, 3]
-    assert all(a[0] == pytest.approx(105) == b[0] for _, a, b in bands)
+    bands = landing_targets(dart(16)["m"])
+    fold2 = [(a, b) for n, a, b in bands if n == 2]
+    assert len(fold2) == 2  # one band per side, across the sheet at 10.5 cm
+    assert all(a[1] == pytest.approx(105) == b[1] for a, b in fold2)
+    assert not [a for _, a, b in bands if a[0] == pytest.approx(105) == b[0]]
+
+
+def test_the_notch_is_under_fold_2s_number_on_lab_a():
+    sheet = plane("lab-a-base").line_sheet
+    dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="2.2"', sheet)
+    left = min((float(x), float(y)) for x, y in dots)
+    assert abs(left[0] + left[1] - 105) < 6  # on the line of fold 2: x + y = 10.5 cm
 
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
