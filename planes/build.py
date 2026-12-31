@@ -10,9 +10,12 @@ import html
 from dataclasses import dataclass
 from typing import Any
 
+from shapely.geometry import LineString, Point, Polygon
+
 from . import iso, render
+from .fold import Facet, ap, comp, inv
 from .render import state_svg, wing_views
-from .sheets import line_el, line_sheet_svg, visible_creases
+from .sheets import landing_targets, line_el, line_sheet_svg, on_top, visible_creases
 from .spec import A4, Paper, Spec
 
 render.DECO_ID = "back"
@@ -47,6 +50,8 @@ class Plane:
     box: str | None = None  # extra box under the title, as HTML
     series: str | None = None
     paper: Paper = A4
+    targets: bool = False  # the line sheet has landing bands
+    notch: bool = False  # the line sheet has rubber band notch dots
 
     @property
     def name(self) -> str:
@@ -99,6 +104,43 @@ class _Wings:
         return views["top"]
 
 
+def _near_top(d: dict[str, Any], st, seg) -> list:
+    """Parts of a segment (folded-in-half coordinates) on the near half's top layer,
+    printed side up: the side the line sheet is printed on."""
+    return on_top([f for f in st if d["near"](f)], LineString(seg))
+
+
+def notch_spot(d: dict[str, Any], st) -> tuple[tuple, tuple]:
+    """Where the rubber band notch goes: on the bottom of the body, a third of the way
+    back from the nose. Returns (sheet point, folded point) of a dot just above the
+    bottom edge, on the outside layer there. That layer may show its back: the
+    solid dot then shows through the paper. The far side gets the mirror image."""
+    ys = [v[1] for f in st for v in f.cur()]
+    nose = min(ys)
+    y = nose + (d["h"] - nose) / 3
+    x = d["w"] / 2 + min(4.0, (d["hinge"] - d["w"] / 2) / 2)
+    pt = Point(x, y)
+    top = max(
+        (f for f in st if d["near"](f) and Polygon(f.cur()).buffer(0).contains(pt)),
+        key=lambda f: f.z,
+    )
+    return ap(inv(top.M), (x, y)), (x, y)
+
+
+def _notch_view(d: dict[str, Any], st) -> str:
+    """The body from the side, nose to the left, with the dot and the slot."""
+    turn = (0, -1, 1, 0, 0, 0)  # (x, y) -> (y, -x): the keel at the bottom
+    side = [Facet(f.poly, comp(turn, f.M), f.z, f.tags) for f in st if d["near"](f)]
+    x, y = notch_spot(d, st)[1]
+    c = d["w"] / 2
+    mark = (
+        f'<circle cx="{y:.1f}" cy="{-x:.1f}" r="5" fill="#212529"/>'
+        f'<path d="M{y + 5:.1f},{-c + 1:.1f} L{y - 6:.1f},{-c - 14:.1f}" '
+        'stroke="#e03131" stroke-width="3" stroke-linecap="round"/>'
+    )
+    return state_svg(side, "back", 300, 150, overlay=mark)
+
+
 def _step_panels(spec: Spec, d: dict[str, Any]) -> list[Panel]:
     m = d["m"]
     wings = _Wings(d) if "hinge" in d else None
@@ -147,7 +189,17 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
             for a, b in (((0, ye), (w - hg, ye)), ((hg, ye), (w, ye)))
         )
     s = spec.stabilizers
-    if s and s.sheet_from is not None:
+    st = d["m"].steps[-1]["before"]
+    if s and s.sheet_from == "auto":
+        x = max(v[0] for f in st for v in f.cur()) - s.size
+        for sg in (-1, 1):
+            overlay += line_el(
+                (hg + sg * (x - hg), 0), (hg + sg * (x - hg), h), "bend", 1.4
+            )
+        for a, b, _, _ in _near_top(d, st, [(x, -5), (x, h + 5)]):
+            extra.append((0, "bend", a, b, "tip"))
+            extra.append((0, "bend", (w - a[0], a[1]), (w - b[0], b[1]), "tip"))
+    elif s and s.sheet_from is not None:
         for sg in (-1, 1):
             x = hg + sg * (w - hg - s.size)
             overlay += line_el((x, s.sheet_from), (x, h), "bend", 1.4)
@@ -206,6 +258,10 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
         panels.append(
             Panel(len(panels) + n + 1, spec.flaps.text, marked or wings.top(st))
         )
+    if spec.notch:
+        panels.append(
+            Panel(len(panels) + n + 1, spec.notch, _notch_view(d, st), optional=True)
+        )
     if elev:
         panels.append(
             Panel(
@@ -230,6 +286,10 @@ def build(spec: Spec) -> Plane:
     else:
         more, finished, extra = _wing_finish(spec, d)
         creases = _mirror_last(creases, m, w)
+    dots = []
+    if spec.notch and "hinge" in d:
+        sx, sy = notch_spot(d, m.steps[-1]["before"])[0]
+        dots = [(sx, sy), (w - sx, sy)]
     skip = {s["n"] for s in m.steps if _optional(s)}
     creases = [cr for cr in creases if cr[0] not in skip]
     return Plane(
@@ -248,6 +308,9 @@ def build(spec: Spec) -> Plane:
             spec.sheet_note,
             outline=m.steps[0]["before"] if spec.paper.outline else None,
             turn=spec.sheet_turn,
+            targets=landing_targets(m) if spec.targets else (),
+            dots=dots,
+            label=spec.sheet_label,
         ),
         width=w,
         height=h,
@@ -256,4 +319,6 @@ def build(spec: Spec) -> Plane:
         box=spec.box,
         series=spec.series,
         paper=spec.paper,
+        targets=spec.targets,
+        notch=bool(dots),
     )

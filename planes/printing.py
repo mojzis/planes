@@ -51,7 +51,9 @@ def steps_pages(plane: Plane) -> list[str]:
         else:
             head = f'<div class="sub"><b>{plane.title}</b>, continued</div>'
         last = i == len(chunks) - 1
-        tail = legend() + (f'<div class="tips">{plane.tips}</div>' if last else "")
+        tail = legend(plane.targets, plane.notch) + (
+            f'<div class="tips">{plane.tips}</div>' if last else ""
+        )
         foot = (
             f'<div class="foot"><span>{plane.paper.note} The line sheet is a '
             "separate PDF.</span>"
@@ -139,6 +141,13 @@ def series_document(s: Series) -> str:
     return _plain_doc(s.name, planes, pages)
 
 
+def series_sheets_document(s: Series) -> str:
+    """Just the planes: the line sheets of a series, one A4 page each."""
+    planes = series_planes(s)
+    pages = [f'<div class="page lines">{p.line_sheet}</div>' for p in planes]
+    return _plain_doc(f"{s.name} line sheets", planes, pages)
+
+
 def score_card_document(s: Series) -> str:
     """The score card on its own."""
     return _plain_doc(f"{s.name} score card", series_planes(s), [score_card_page(s)])
@@ -196,6 +205,7 @@ def write_build_files(
     docs.append((ALL_LINES_PDF, all_sheets_document(planes + grouped)))
     for s in groups:
         docs.append((s.pdf, series_document(s)))
+        docs.append((s.sheets_pdf, series_sheets_document(s)))
         docs.append((s.score_pdf, score_card_document(s)))
     cards = [
         ("", card_document("Fold, throw, fly", [p.finished or "" for p in planes[:3]]))

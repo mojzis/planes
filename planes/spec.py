@@ -8,7 +8,7 @@ pages, 3D views, line sheet, PDFs, web page) is generated from it by
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 Model = Callable[[], dict[str, Any]]
 
@@ -61,13 +61,14 @@ class Stabilizers:
     steep they stand, in degrees from flat (80: straight up, 45: angled out). With
     ``own_panel`` they get a step of their own (with two 3D views); otherwise their
     text joins the "open the wings" step. ``sheet_from`` is the y (mm) where their
-    bend line starts on the line sheet and the top views; ``None`` leaves it off.
+    bend line starts on the line sheet and the top views; ``None`` leaves it off;
+    ``"auto"`` draws it wherever it lies on the top layer, printed side up.
     """
 
     size: float
     text: str
     own_panel: bool = True
-    sheet_from: float | None = None
+    sheet_from: float | Literal["auto"] | None = None
     angle: float = 80
 
 
@@ -124,6 +125,9 @@ class Spec:
     series: str | None = None  # slug of the series the plane belongs to
     paper: Paper = A4
     sheet_turn: float = 0  # degrees the line sheet turns the model (a diamond: 45)
+    targets: bool = False  # landing bands on the line sheet (where an edge lands)
+    notch: str | None = None  # text of a rubber band notch step; dots on the sheet
+    sheet_label: str | None = None  # short name in the sheet's corner ("LAB A")
 
 
 @dataclass(frozen=True)
@@ -172,6 +176,9 @@ class Series:
     dihedral: float = 4
     stabilizers: Stabilizers | None = None  # the same on every plane
     finish_view: tuple[float, float] = (120, 32)
+    short: str = ""  # the series in the line sheet's corner, e.g. "LAB"; "": title
+    targets: bool = False
+    notch: str | None = None
 
     @property
     def name(self) -> str:
@@ -182,6 +189,11 @@ class Series:
     def pdf(self) -> str:
         """Site path of the whole-series PDF."""
         return f"{self.slug}/{self.file}.pdf"
+
+    @property
+    def sheets_pdf(self) -> str:
+        """Site path of the PDF with only the line sheets: just the planes."""
+        return f"{self.slug}/{self.file}-line-sheets.pdf"
 
     @property
     def score_pdf(self) -> str:
@@ -208,6 +220,9 @@ class Series:
                 box=f"<div><b>What changed:</b> {p.changed}</div>"
                 f"<div><b>Guess first:</b> {p.guess}</div>",
                 series=self.slug,
+                targets=self.targets,
+                notch=self.notch,
+                sheet_label=f"{self.short or self.title} {p.letter}",
             )
             for p in self.planes
         ]
