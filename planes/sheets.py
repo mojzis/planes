@@ -160,15 +160,16 @@ def _pieces(geom):
             yield from pairwise(cs)
 
 
-def on_top(facets, geom, min_len=3.0):
+def on_top(facets, geom, min_len=3.0, back_too=False):
     """The parts of ``geom`` (current coordinates) that lie on the top layer with its
-    printed side up, as ``(sheet_a, sheet_b, cur_a, cur_b)`` segments."""
+    printed side up (``back_too``: either side up), as ``(sheet_a, sheet_b, cur_a,
+    cur_b)`` segments."""
     covered, out = Polygon(), []
     for f in sorted(facets, key=lambda f: -f.z):
         cur = Polygon(f.cur()).buffer(0)
         vis = cur.difference(covered)
         covered = covered.union(cur.buffer(0.05))
-        if f.flipped or vis.is_empty:
+        if (f.flipped and not back_too) or vis.is_empty:
             continue
         mi = inv(f.M)
         for a, b in _pieces(geom.intersection(vis.buffer(0.05))):
@@ -228,8 +229,9 @@ def line_el(a, b, kind: str, sw: float = 0.55) -> str:
         "mountain": f'stroke="{RED}" stroke-dasharray="4,1.5,0.8,1.5"',
         "cut": 'stroke="#212529"',
         "bend": f'stroke="{GREEN}" stroke-dasharray="0.6,1.6" stroke-linecap="round"',
+        "through": f'stroke="{GREEN}"',  # a bend under a flap: solid, to show through
     }[kind]
-    w = sw * (1.5 if kind in ("cut", "bend") else 1)
+    w = sw * {"cut": 1.5, "bend": 1.5, "through": 2.2}.get(kind, 1)
     return (
         f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" '
         f'{st} stroke-width="{w:.2f}"/>'

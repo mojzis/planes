@@ -35,7 +35,7 @@ SERIES = Series(
     stabilizers=Stabilizers(
         size=15,
         text="<b>Stabilizers:</b> bend the outer 1.5 cm at the back of each wing "
-        "straight up, on the green dotted line. Both the same! They stop the plane "
+        "straight up, on the green line. Both the same! They stop the plane "
         "swerving and spinning when it flies fast.",
         sheet_from="auto",
     ),
