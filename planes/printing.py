@@ -72,6 +72,7 @@ def sheet_document(plane: Plane) -> str:
 
 
 ALL_LINES_PDF = "all-line-sheets.pdf"
+TWO_COLUMNS_MAX = 4  # more planes than this: the series intro uses three columns
 COUNT = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
@@ -120,9 +121,11 @@ def series_intro_page(s: Series) -> str:
         f"<span>{p.sub}</span></div>"
         for p in series_planes(s)
     )
+    grid = "labgrid three" if len(s.planes) > TWO_COLUMNS_MAX else "labgrid"
     return (
         f'<div class="page inst"><h1>{s.title}</h1><div class="sub">{s.intro}</div>'
-        f'<div class="labgrid">{cards}</div><div class="tips">{s.howto}</div>'
+        f'<div class="{grid}">{cards}</div>'
+        f'<div class="tips">{s.howto}</div>'
         f'<div class="tips" style="background:#fff9db">{s.found}</div>'
         '<div class="foot"><span>No printer? Every plane has step pages that work with '
         "any plain A4 sheet.</span></div></div>"

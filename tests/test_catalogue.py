@@ -40,7 +40,13 @@ ORDER = [
     "kite-dart-mini",
     "square-glider",
 ]
-LAB = ["lab-a-base", "lab-b-big-wings", "lab-c-small-wings", "lab-d-heavy-nose"]
+LAB = [
+    "lab-a-base",
+    "lab-b-big-wings",
+    "lab-c-small-wings",
+    "lab-d-heavy-nose",
+    "lab-e-big-wing-arrow",
+]
 GLIDER = [
     "glider-a-base",
     "glider-b-no-flaps",
@@ -110,8 +116,8 @@ def test_the_notch_is_under_fold_2s_number_on_lab_a():
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     panels = [x for p in series_planes(lab()) for x in p.panels]
-    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 4
-    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 4
+    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 5
+    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 5
     assert "tip</text>" in plane("lab-a-base").line_sheet
     heavy = plane("lab-d-heavy-nose").line_sheet  # tips under a flap: solid line
     assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 2
@@ -225,15 +231,15 @@ def test_series_document_has_intro_every_plane_and_score_card():
 
 def test_just_the_planes_is_only_the_line_sheets():
     doc = series_sheets_document(lab())
-    assert doc.count('class="page lines"') == 4
-    assert doc.count('class="page') == 4
+    assert doc.count('class="page lines"') == 5
+    assert doc.count('class="page') == 5
     assert lab().sheets_pdf == "lab/arrow-lab-line-sheets.pdf"
 
 
 def test_score_card_lists_each_plane():
     card = score_card_page(lab())
-    assert "1. The four planes" in card
-    for letter in "ABCD":
+    assert "1. The five planes" in card
+    for letter in "ABCDE":
         assert f"<b>{letter}</b>" in card
 
 

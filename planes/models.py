@@ -11,7 +11,9 @@ def halves(C):
     return near, far
 
 
-def arrow(beak=True):
+def arrow(beak=True, big_wings=False):
+    """The heavy-nose Arrow. ``big_wings``: the last slanted fold runs from the nose
+    point to the bottom corner instead of to the middle line (Lab E)."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -33,11 +35,17 @@ def arrow(beak=True):
         "Fold the two new top corners to the middle again. They meet over the point.",
         [((C, C), (0, 2 * C), (3, C + 3)), ((C, C), (W, 2 * C), (W - 3, C + 3))],
     )
-    xb = C - (H - C) * T225
-    m.step(
-        "Fold the slanted edges to the middle line once more. Now the nose is thick and heavy: that's the trick for distance.",
-        [((C, C), (xb, H), (4, 230)), ((C, C), (W - xb, H), (W - 4, 230))],
-    )
+    if big_wings:
+        m.step(
+            "Fold the slanted edges in once more, on a line from the nose point to the bottom corner. The wings stay big.",
+            [((C, C), (0, H), (2, 2 * C + 2)), ((C, C), (W, H), (W - 2, 2 * C + 2))],
+        )
+    else:
+        xb = C - (H - C) * T225
+        m.step(
+            "Fold the slanted edges to the middle line once more. Now the nose is thick and heavy: that's the trick for distance.",
+            [((C, C), (xb, H), (4, 230)), ((C, C), (W - xb, H), (W - 4, 230))],
+        )
     m.step(
         "Fold in half along the middle, all the folds outside (fold the left half behind).",
         [((C, -5), (C, H + 5), (60, 280), None, "mountain")],
