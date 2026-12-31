@@ -1,5 +1,5 @@
 from planes.models import arrow, dart
-from planes.spec import Series, SeriesPlane
+from planes.spec import Series, SeriesPlane, Stabilizers
 
 SERIES = Series(
     slug="lab",
@@ -27,11 +27,25 @@ SERIES = Series(
     "Stabilizers (bent-up wing tips) stop it swerving. Bending the back edges up "
     "lifts the nose.",
     tips="<b>Fair test:</b> same thrower, same spot, same strength. Throw each plane 3 "
-    "times and count steps to where it lands. Then try the experiments on the score "
-    "card.",
+    "times and count steps to where it lands. With a rubber band: hook it in the "
+    "notch and pull it back the same length every time. Then try the experiments on "
+    "the score card.",
+    short="LAB",
+    targets=True,
+    stabilizers=Stabilizers(
+        size=15,
+        text="<b>Stabilizers:</b> bend the outer 1.5 cm at the back of each wing "
+        "straight up, on the green dotted line. Both the same! They stop the plane "
+        "swerving and spinning when it flies fast.",
+        sheet_from="auto",
+    ),
+    notch="<b>Rubber band notch:</b> find the black dot near the bottom of the "
+    "body, a third of the way back from the nose (it shows through the paper). "
+    "With a grown-up, cut a 5 mm slot up into the body there (red), slanting "
+    "towards the nose. Put tape over the spot first so it doesn't tear.",
     experiments=(
         "Paper clip on the nose",
-        "Stabilizers: wing tips bent up 1 cm",
+        "No stabilizers: wing tips flat",
         "Back edges bent UP 3 mm",
         "Back edges bent DOWN 3 mm",
         "Wings in a V (tips a bit higher)",

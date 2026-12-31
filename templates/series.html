@@ -4,6 +4,7 @@
 <p class="lead">{{ intro }}</p>
 <div class="downloads home-dl">
 <a class="dl" href="{{ url(series.pdf) }}"><b>Whole {{ series.name }}</b> PDF<small>intro, all {{ count }} planes (steps and line sheets) and the score card</small></a>
+<a class="dl" href="{{ url(series.sheets_pdf) }}"><b>Just the planes</b> PDF<small>the {{ count }} line sheets to fold, one page each, nothing else</small></a>
 <a class="dl" href="{{ url(series.score_pdf) }}"><b>Score card</b> PDF<small>one page to write the results on</small></a>
 </div>
 <div class="tips">{{ howto }}</div>

@@ -1,10 +1,15 @@
 """Print styling and the shared pieces of a plane's sheets: legend, line sheet, tube art."""
 
-from shapely.geometry import LineString, Polygon
+import math
+from itertools import pairwise
 
-from .fold import ap, inv
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+
+from .fold import Facet, ap, area, inv, refl, side, split
 
 BLUE, RED, GREEN = "#1971c2", "#e03131", "#2f9e44"
+TARGET = "#f59f00"  # where a folded edge lands: a highlighter band
 
 CSS = """
 @page { size: A4; margin: 0 }
@@ -57,15 +62,28 @@ h3 { font-size: 12pt; margin: 4mm 0 2mm }
 """
 
 
-def legend() -> str:
-    """The key to the four line styles and the grey back of the sheet."""
+TARGET_KEY = (
+    f'<span><svg width="36" height="10"><line x1="3" y1="5" x2="33" y2="5" '
+    f'stroke="{TARGET}" stroke-width="7" stroke-opacity="0.4" stroke-linecap="round"/>'
+    f"</svg> the edge of that fold lands here</span>"
+)
+NOTCH_KEY = (
+    '<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#212529"/>'
+    "</svg> rubber band notch: cut it at the dot</span>"
+)
+
+
+def legend(targets: bool = False, notch: bool = False) -> str:
+    """The key to the line styles and the grey back of the sheet; ``targets`` and
+    ``notch`` add the landing bands and the notch dots of the line sheet."""
+    more = (TARGET_KEY if targets else "") + (NOTCH_KEY if notch else "")
     return f"""<div class="legend">
 <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="{BLUE}" stroke-width="2" stroke-dasharray="6,3"/></svg> valley fold: towards you</span>
 <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="{RED}" stroke-width="2" stroke-dasharray="6,2,1,2"/></svg> mountain fold: behind</span>
 <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="#212529" stroke-width="2"/></svg> cut</span>
 <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="{GREEN}" stroke-width="2" stroke-dasharray="1.5,2.5" stroke-linecap="round"/></svg> bend a little</span>
 <span style="display:flex;align-items:center;gap:1mm"><span style="display:inline-block;width:5mm;height:3mm;background:#ced4da;border:1px solid #555"></span> back of the sheet</span>
-</div>"""
+{more}</div>"""
 
 
 def defs(w: float, h: float) -> str:
@@ -129,6 +147,110 @@ def _ext(p, q, t):
     return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
 
 
+def _far(p, q):
+    return LineString([_ext(p, q, -1000), _ext(p, q, 1000)])
+
+
+def _pieces(geom):
+    """Every straight two-point segment of a (multi)line geometry."""
+    for g in getattr(geom, "geoms", [geom]):
+        if g.geom_type == "LineString":
+            cs = list(g.coords)
+            yield from pairwise(cs)
+
+
+def on_top(facets, geom, min_len=3.0):
+    """The parts of ``geom`` (current coordinates) that lie on the top layer with its
+    printed side up, as ``(sheet_a, sheet_b, cur_a, cur_b)`` segments."""
+    covered, out = Polygon(), []
+    for f in sorted(facets, key=lambda f: -f.z):
+        cur = Polygon(f.cur()).buffer(0)
+        vis = cur.difference(covered)
+        covered = covered.union(cur.buffer(0.05))
+        if f.flipped or vis.is_empty:
+            continue
+        mi = inv(f.M)
+        for a, b in _pieces(geom.intersection(vis.buffer(0.05))):
+            if LineString([a, b]).length >= min_len:
+                out.append((ap(mi, a), ap(mi, b), a, b))
+    return out
+
+
+def _on_crease(a, b, creases, tol=0.6):
+    """The part of segment ab that runs along one of ``creases``, or None."""
+    seg, best = LineString([a, b]), None
+    for c, d in creases:
+        if seg.length < 1 or LineString([c, d]).length < 1:
+            continue
+        line = _far(c, d)
+        if line.distance(Point(a)) > tol or line.distance(Point(b)) > tol:
+            continue
+        part = seg.intersection(LineString([c, d]).buffer(tol))
+        if not part.is_empty and part.length > (best.length if best else 3):
+            best = part
+    if best is None or best.geom_type != "LineString":
+        return None
+    return best.coords[0], best.coords[-1]
+
+
+def landing_targets(model):
+    """Where the edge moved by each valley fold lands, on the sheet: ``(n, a, b)``.
+
+    Only the parts that run along a crease are kept (the middle crease a corner is
+    folded to, the next fold line an edge is rolled to); the rest of a moved edge
+    would only add noise. Mountain folds land behind, out of sight.
+    """
+    creases = [(a, b) for _n, _k, a, b in model.creases]
+    out = []
+    for s in model.steps:
+        if s["unfold"]:
+            continue
+        for ln in s["lines"]:
+            if ln["kind"] != "valley":
+                continue
+            p, q = ln["p"], ln["q"]
+            r, smv = refl(p, q), side(p, q, ln["mv"])
+            moved, stay = [], []
+            for f in ln["state"]:
+                if ln["filt"] and not ln["filt"](f):
+                    stay.append(f)
+                    continue
+                pos, neg, _ = split(f.cur(), p, q)
+                mvp, rest = (pos, neg) if smv > 0 else (neg, pos)
+                if area(mvp) > 1e-6:
+                    moved.append(Polygon([ap(r, v) for v in mvp]).buffer(0.01))
+                if area(rest) > 1e-6:
+                    mi = inv(f.M)
+                    stay.append(Facet([ap(mi, v) for v in rest], f.M, f.z, f.tags))
+            if not moved:
+                continue
+            edges = unary_union(moved).buffer(-0.01).boundary
+            edges = edges.difference(_far(p, q).buffer(0.3))
+            for a, b, _, _ in on_top(stay, edges):
+                if hit := _on_crease(a, b, creases):
+                    out.append((s["n"], *hit))
+    return _merge(out)
+
+
+def _merge(targets):
+    """One band per fold and line: the left and right fold of a step often land on
+    the same crease, in pieces."""
+    out: list = []
+    for n, a, b in targets:
+        for i, (m, c, d) in enumerate(out):
+            line = _far(c, d)
+            if m != n or max(line.distance(Point(a)), line.distance(Point(b))) > 0.6:
+                continue
+            seg = LineString([c, d]).union(LineString([a, b])).buffer(0.01)
+            if seg.geom_type == "Polygon":  # they touch or overlap
+                ends = sorted([c, d, a, b], key=lambda v, ln=line: ln.project(Point(v)))
+                out[i] = (n, ends[0], ends[-1])
+                break
+        else:
+            out.append((n, a, b))
+    return out
+
+
 def line_el(a, b, kind: str, sw: float = 0.55) -> str:
     """One SVG line in the style of a fold, cut or bend."""
     st = {
@@ -144,34 +266,85 @@ def line_el(a, b, kind: str, sw: float = 0.55) -> str:
     )
 
 
-def _badge(x, y, label, col=BLUE):
+def _badge(x, y, label, col=BLUE, hollow=False):
+    fill, text = ("#fff", col) if hollow else (col, "#fff")
     return (
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{col}"/>'
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{fill}" stroke="{col}" '
+        f'stroke-width="{0.8 if hollow else 0}"/>'
         f'<text x="{x:.1f}" y="{y + 1.5:.1f}" font-size="4.2" font-weight="900" '
-        f'fill="#fff" text-anchor="middle" font-family="Inter">{label}</text>'
+        f'fill="{text}" text-anchor="middle" font-family="Inter">{label}</text>'
     )
 
 
-def line_sheet_svg(title, w, h, creases, extra, note, outline=None, turn=0) -> str:
+BADGE_GAP = 8.5  # mm between badge centres, so no number hides another
+SPOTS = (0.5, 0.38, 0.62, 0.26, 0.74, 0.15, 0.85)
+
+
+def _place(a, b, taken, dy=0.0):
+    """A spot along ab, as near the middle as possible, clear of ``taken`` badges."""
+    spots = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + dy) for t in SPOTS]
+    for x, y in spots:
+        if all((x - u) ** 2 + (y - v) ** 2 >= BADGE_GAP**2 for u, v in taken):
+            taken.append((x, y))
+            return x, y
+    taken.append(spots[0])
+    return spots[0]
+
+
+def target_el(a, b) -> str:
+    """A landing band: a wide, see-through highlighter stroke under the lines,
+    1 mm short at each end so two bands on one line stay apart."""
+    length = math.dist(a, b)
+    t = min(1.2 / length, 0.3) if length else 0
+    a, b = _ext(a, b, t), _ext(a, b, 1 - t)
+    return (
+        f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" '
+        f'stroke="{TARGET}" stroke-width="3.2" stroke-opacity="0.4" '
+        "/>"
+    )
+
+
+def line_sheet_svg(
+    title,
+    w,
+    h,
+    creases,
+    extra,
+    note,
+    outline=None,
+    turn=0,
+    targets=(),
+    dots=(),
+    label=None,
+) -> str:
     """A4 line sheet as SVG; landscape models are rotated to fill the portrait page.
 
     ``outline`` (the facets of the flat sheet) draws the edge of a sheet smaller than
-    A4, turned by ``turn`` degrees and centred on the page, to cut out.
+    A4, turned by ``turn`` degrees and centred on the page, to cut out. ``targets``
+    (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are black
+    marks (the rubber band notch). ``label`` replaces the long footer with a short
+    name in the corner (``LAB A``).
     """
-    els, best = [], {}
+    els, best, taken = [], {}, []
+    els += [target_el(a, b) for _n, a, b in targets]
     for n, k, a, b in creases:
         els.append(line_el(a, b, k))
         length = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
         if length > best.get(n, (0,))[0]:
-            best[n] = (length, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), k)
+            best[n] = (length, (a, b), k)
     for _n, k, a, b, lab in extra:
         els.append(line_el(a, b, k))
         if lab:
             col = "#212529" if k == "cut" else GREEN
-            els.append(_badge((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 5, lab, col))
-    for n, (_, (x, y), k) in best.items():
+            els.append(_badge(*_place(a, b, taken, -5), lab, col))
+    for n, (_, (a, b), k) in sorted(best.items(), key=lambda t: -t[1][0]):
         col = {"valley": BLUE, "cut": "#212529"}.get(k, RED)
-        els.append(_badge(x, y, n, col))
+        els.append(_badge(*_place(a, b, taken), n, col))
+    for n, a, b in targets:
+        els.append(_badge(*_place(a, b, taken), n, TARGET, hollow=True))
+    els += [
+        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.2" fill="#212529"/>' for x, y in dots
+    ]
     body = "".join(els)
     if outline is not None:
         edge = "".join(
@@ -188,10 +361,17 @@ def line_sheet_svg(title, w, h, creases, extra, note, outline=None, turn=0) -> s
     elif w > h:
         body = f'<g transform="translate(210,0) rotate(90)">{body}</g>'
         note = "Hold the page sideways, right-hand edge at the top. " + note
-    foot = (
-        '<text x="105" y="292" font-size="3.6" fill="#868e96" text-anchor="middle" '
-        f'font-family="Inter">{title}: fold with this side up. {note}</text>'
-    )
+    if label:
+        foot = (
+            '<text x="6" y="291" font-size="6" font-weight="900" fill="#868e96" '
+            f'font-family="Inter">{label}</text>'
+        )
+    else:
+        foot = (
+            '<text x="105" y="292" font-size="3.6" fill="#868e96" '
+            f'text-anchor="middle" font-family="Inter">{title}: fold with this side '
+            f"up. {note}</text>"
+        )
     return (
         '<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg">'
         f"{body}{foot}</svg>"

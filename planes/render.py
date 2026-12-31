@@ -144,7 +144,9 @@ def clip_line(p, q, box):
     return cand[0][1], cand[-1][1]
 
 
-def state_svg(facets, deco, width_px, height_px, lines=(), pad=12, view="front"):
+def state_svg(
+    facets, deco, width_px, height_px, lines=(), pad=12, view="front", overlay=""
+):
     x0, y0, x1, y1 = bbox(facets)
     w, h = x1 - x0, y1 - y0
     scale = min((width_px - 2 * pad) / w, (height_px - 2 * pad) / h)
@@ -161,6 +163,7 @@ def state_svg(facets, deco, width_px, height_px, lines=(), pad=12, view="front")
             body.append(cut_line(ln["p"], ln["q"], scale))
     for ln in folds:
         body.append(arrow(ln["p"], ln["q"], ln["mv"], ln["kind"], scale))
+    body.append(overlay)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" '
         f'viewBox="0 0 {width_px} {height_px}"><g transform="translate({ox:.2f},{oy:.2f}) '

@@ -1,3 +1,7 @@
+import math
+import re
+from itertools import combinations
+
 import pytest
 
 from planes.build import build
@@ -11,9 +15,11 @@ from planes.printing import (
     panel_html,
     score_card_page,
     series_document,
+    series_sheets_document,
     sheet_document,
     steps_document,
 )
+from planes.sheets import TARGET, landing_targets
 from planes.spec import Flaps, Spec, Stabilizers
 
 ORDER = [
@@ -53,11 +59,52 @@ def test_steps_are_numbered_in_order(slug):
     assert numbers == list(range(1, len(numbers) + 1))
 
 
-@pytest.mark.parametrize("slug", ORDER + LAB + GLIDER)
+@pytest.mark.parametrize("slug", ORDER)
 def test_line_sheet_has_creases_and_a_footer(slug):
     sheet = plane(slug).line_sheet
     assert sheet.count("<line ") >= 3
     assert f"{plane(slug).title}: fold with this side up." in sheet
+
+
+@pytest.mark.parametrize(
+    ("slug", "label"), [("lab-a-base", "LAB A"), ("glider-c-big-flaps", "GLIDER LAB C")]
+)
+def test_series_line_sheets_only_name_the_plane(slug, label):
+    sheet = plane(slug).line_sheet
+    assert f">{label}</text>" in sheet
+    assert "fold with this side up" not in sheet
+
+
+@pytest.mark.parametrize("slug", ORDER + LAB + GLIDER)
+def test_line_sheet_numbers_never_cover_each_other(slug):
+    spots = re.findall(
+        r'<circle cx="([\d.]+)" cy="([\d.]+)" r="3.4"', plane(slug).line_sheet
+    )
+    pts = [(float(x), float(y)) for x, y in spots]
+    assert min((math.dist(a, b) for a, b in combinations(pts, 2)), default=99) > 6.8
+
+
+@pytest.mark.parametrize("slug", LAB)
+def test_lab_sheets_show_where_the_edges_land(slug):
+    sheet = plane(slug).line_sheet
+    assert sheet.count(f'stroke="{TARGET}" stroke-width="3.2"') >= 2
+    assert sheet.count('r="2.2" fill="#212529"') == 2  # the notch, one dot a side
+
+
+def test_landing_bands_lie_on_the_middle_crease():
+    lab_a = build(lab().specs()[0])
+    assert lab_a.targets
+    m = dart(16)["m"]
+    bands = landing_targets(m)
+    assert [n for n, _, _ in bands] == [2, 3]
+    assert all(a[0] == pytest.approx(105) == b[0] for _, a, b in bands)
+
+
+def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
+    panels = [x for p in series_planes(lab()) for x in p.panels]
+    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 4
+    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 4
+    assert "tip</text>" in plane("lab-a-base").line_sheet
 
 
 def test_origami_planes_start_from_their_square():
@@ -142,7 +189,7 @@ def test_series_planes_get_the_series_box_and_badges():
     assert a.series == "lab"
     assert a.badges[0] == "Plane A"
     assert "What changed:" in (a.box or "")
-    assert "Write <b>A</b>" in a.panels[-1].text
+    assert "Write <b>A</b>" in a.panels[5].text
     assert "1.6 cm" in a.panels[4].text
 
 
@@ -164,6 +211,13 @@ def test_series_document_has_intro_every_plane_and_score_card():
     assert doc.count("SCORE CARD") == 1
     for p in planes_:
         assert p.title in doc
+
+
+def test_just_the_planes_is_only_the_line_sheets():
+    doc = series_sheets_document(lab())
+    assert doc.count('class="page lines"') == 4
+    assert doc.count('class="page') == 4
+    assert lab().sheets_pdf == "lab/arrow-lab-line-sheets.pdf"
 
 
 def test_score_card_lists_each_plane():
