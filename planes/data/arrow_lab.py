@@ -6,12 +6,12 @@ SERIES = Series(
     file="arrow-lab",
     order=10,
     title="ARROW LAB",
-    intro="Seven paper planes that are almost the same. Each one changes "
+    intro="Eight paper planes that are almost the same. Each one changes "
     "<b>one thing</b>, so you can find out what makes a plane fly far.",
-    description="Seven almost identical paper planes, each changing one thing: find "
+    description="Eight almost identical paper planes, each changing one thing: find "
     "out what makes a plane fly far.",
     teaser_title="Be a plane scientist",
-    teaser="Seven almost identical planes, each changing one thing: wing size, nose "
+    teaser="Eight almost identical planes, each changing one thing: wing size, nose "
     "weight. Guess, fly, compare, with a score card to fill in.",
     howto="<b>How to be a plane scientist</b><ol>"
     "<li>Fold plane A first, then the others. Write the letter on each.</li>"
@@ -141,6 +141,19 @@ SERIES = Series(
             guess="Compare it with D: does the lock keep the nose in shape at launch?",
             nick="HERON",
             model=lambda: arrow(beak=False, lock=15, strong_nose=True, tail_fin=True),
+            badges=("Not test-flown yet",),
+        ),
+        SeriesPlane(
+            slug="lab-h-locked-dart",
+            letter="H",
+            title="LOCKED DART",
+            sub="Folded like plane B, but the point is folded down 2.5 cm over the "
+            "flaps, so it locks them at the front.",
+            changed="Same big wings as B, held shut by a lock flap instead of the "
+            "strong nose. 2.5 cm shorter.",
+            guess="Compare it with B: does the lock keep the front together at launch?",
+            nick="TERN",
+            model=lambda: dart(12, lock=25, tail_fin=True),
             badges=("Not test-flown yet",),
         ),
     ),
