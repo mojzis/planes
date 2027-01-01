@@ -184,7 +184,8 @@ def landing_targets(model):
 
     For the corner folds of a dart that is the side edge of the sheet, landing on a
     line across the sheet. Parts on the middle crease (where the folded edges meet)
-    and on the edge of the sheet are left out: they only crowd the middle.
+    and on the edge of the sheet are left out: they only crowd the middle, and so are
+    the optional tucks (nose, tail fin), folded on their own printed line.
     """
     w, h = model.w, model.h
     skip = (
@@ -194,7 +195,7 @@ def landing_targets(model):
     )
     out = []
     for s in model.steps:
-        if s["unfold"]:
+        if s["unfold"] or s["text"].startswith("Optional"):
             continue
         for ln in s["lines"]:
             if ln["kind"] != "valley":
@@ -229,6 +230,7 @@ def line_el(a, b, kind: str, sw: float = 0.55) -> str:
         "valley": f'stroke="{BLUE}" stroke-dasharray="4,2"',
         "mountain": f'stroke="{RED}" stroke-dasharray="4,1.5,0.8,1.5"',
         "cut": 'stroke="#212529"',
+        "cut-through": 'stroke="#212529"',  # a cut under a flap: bold, to show through
         "bend": f'stroke="{GREEN}" stroke-dasharray="0.6,1.6" stroke-linecap="round"',
         "through": f'stroke="{GREEN}"',  # a bend under a flap: solid, to show through
         "land": f'stroke="{TARGET}"',  # where a folded-over edge lands
@@ -236,6 +238,7 @@ def line_el(a, b, kind: str, sw: float = 0.55) -> str:
     }[kind]
     w = sw * {
         "cut": 1.5,
+        "cut-through": 2.2,
         "bend": 1.5,
         "through": 2.2,
         "land": 0.55,
@@ -299,6 +302,11 @@ def _label_text(label, tag) -> str:
     return f'{label}<tspan font-size="3.4" dx="2" font-weight="700">{tag}</tspan>'
 
 
+def label_half(label, tag=None) -> float:
+    """Half the width of the printed name, in mm: about 4 mm a big letter."""
+    return 2.2 * len(label) + 1.2 * len(tag or "")
+
+
 def _wing_label(label, at, taken, marks, extra, tag=None) -> str:
     """The plane's name at ``at``, moved up the wing until clear of numbers, landing
     marks and cuts."""
@@ -308,7 +316,7 @@ def _wing_label(label, at, taken, marks, extra, tag=None) -> str:
         + [LineString([a, b]) for _n, a, b, _spot in marks]
         + [LineString([a, b]) for _n, _k, a, b, _lab in extra]
     )
-    half = 2.2 * len(label) + 1.2 * len(tag or "")  # mm: about 4 mm a big letter
+    half = label_half(label, tag)
     while clutter.intersects(
         Polygon.from_bounds(lx - half, ly - 6, lx + half, ly + 2.5)
     ):
@@ -316,6 +324,17 @@ def _wing_label(label, at, taken, marks, extra, tag=None) -> str:
     return (
         f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="6" font-weight="900" '
         f'fill="#868e96" text-anchor="middle" font-family="Inter">'
+        f"{_label_text(label, tag)}</text>"
+    )
+
+
+def _through_label(label, matrix, tag=None) -> str:
+    """The name printed on the inside of a flap: ``matrix`` places and mirrors it so
+    it reads right through the paper. Darker, to show through."""
+    m = " ".join(f"{v:.4f}" for v in matrix)
+    return (
+        f'<text x="0" y="0" transform="matrix({m})" font-size="6" font-weight="900" '
+        f'fill="#495057" text-anchor="middle" font-family="Inter">'
         f"{_label_text(label, tag)}</text>"
     )
 
@@ -342,7 +361,8 @@ def line_sheet_svg(
     (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are black
     marks (the rubber band notch). ``label`` replaces the long footer with a short
     name (``SWIFT``, with ``tag`` such as ``LAB A`` small beside it), at ``label_at``
-    (sheet coordinates: on a wing) or at the bottom.
+    (sheet coordinates: on a wing; six numbers: an SVG matrix that prints it
+    mirrored inside a flap, to read through it) or at the bottom.
     """
     els, best, taken = [], {}, list(dots)  # numbers keep clear of the dots too
     marks = [(n, *landing_mark(a, b, w / 2)) for n, a, b in targets]
@@ -356,7 +376,7 @@ def line_sheet_svg(
     for _n, k, a, b, lab in extra:
         els.append(line_el(a, b, k))
         if lab:
-            col = "#212529" if k == "cut" else GREEN
+            col = "#212529" if k.startswith("cut") else GREEN
             els.append(_badge(*_place(a, b, taken, -5), lab, col))
     for n, (_, (a, b), k) in sorted(best.items(), key=lambda t: -t[1][0]):
         col = {"valley": BLUE, "cut": "#212529"}.get(k, RED)
@@ -367,7 +387,11 @@ def line_sheet_svg(
         f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#212529"/>' for x, y in dots
     ]
     if label and label_at:
-        els.append(_wing_label(label, label_at, taken, marks, extra, tag))
+        els.append(
+            _through_label(label, label_at, tag)
+            if len(label_at) == 6
+            else _wing_label(label, label_at, taken, marks, extra, tag)
+        )
     body = "".join(els)
     if outline is not None:
         edge = "".join(

@@ -16,8 +16,15 @@ from shapely.geometry import LineString, Point, Polygon
 from . import iso, render
 from .fold import Facet, ap, comp, inv
 from .render import state_svg, wing_views
-from .sheets import landing_targets, line_el, line_sheet_svg, on_top, visible_creases
-from .spec import A4, Paper, Spec
+from .sheets import (
+    label_half,
+    landing_targets,
+    line_el,
+    line_sheet_svg,
+    on_top,
+    visible_creases,
+)
+from .spec import A4, Flaps, Paper, Spec
 
 render.DECO_ID = "back"
 
@@ -67,7 +74,7 @@ def view(surfs, yaw=-18, pitch=52, w=300, h=190, **kw) -> str:
 
 def _text(step, paper: Paper) -> str:
     txt = html.escape(step["text"])
-    for name in ("beak", "strong nose"):
+    for name in ("beak", "strong nose", "tail fin"):
         txt = txt.replace(f"Optional {name}:", f"<b>{name.capitalize()}:</b>")
     return f"Start with {paper.name}. {txt}" if step["n"] == 1 else txt
 
@@ -97,9 +104,8 @@ class _Wings:
 
     def plane3d(self, st, **kw):
         d = self.d
-        return iso.plane3d(
-            st, self.c, d["hinge"], d["near"], d["far"], tab=d.get("tab"), **kw
-        )
+        kw.setdefault("tab", d.get("tab"))
+        return iso.plane3d(st, self.c, d["hinge"], d["near"], d["far"], **kw)
 
     def top(self, st, overlay=""):
         d = self.d
@@ -109,25 +115,57 @@ class _Wings:
         return views["top"]
 
 
-def _near_top(d: dict[str, Any], st, seg, back_too=False) -> list:
+def _near_top(d: dict[str, Any], st, seg, back_too=False, min_len=3.0) -> list:
     """Parts of a segment (folded-in-half coordinates) on the near half's top layer,
     printed side up (the side the line sheet is printed on), or either side up."""
-    return on_top([f for f in st if d["near"](f)], LineString(seg), back_too=back_too)
+    return on_top(
+        [f for f in st if d["near"](f)],
+        LineString(seg),
+        min_len=min_len,
+        back_too=back_too,
+    )
 
 
 NOTCH_BACK = 75
 
 
-def wing_spot(d: dict[str, Any], st) -> tuple[float, float] | None:
+def wing_spot(d: dict[str, Any], st, need: float = 0) -> tuple[float, float] | None:
     """A place for the plane's name on the left wing, near the back, on the printed
-    side: the middle of the widest stretch of the top layer 1 cm from the tail."""
+    side: the middle of the widest stretch of the top layer 1 cm from the tail.
+    ``None`` when that stretch is shorter than ``need`` mm (the name would go under
+    a flap, as on Lab D and G)."""
     y = d["h"] - 10
     tip = max(v[0] for f in st for v in f.cur())
     parts = _near_top(d, st, [(d["hinge"] + 2, y), (tip, y)])
     if not parts:
         return None
     a, b, _, _ = max(parts, key=lambda t: math.dist(t[0], t[1]))
+    if math.dist(a, b) < need:
+        return None
     return d["w"] - (a[0] + b[0]) / 2, y + 2
+
+
+def through_spot(d: dict[str, Any], st) -> tuple[float, ...] | None:
+    """When the back of the wing is a flap showing its blank side (Lab D and G): an
+    SVG matrix that prints the name on the flap's inside on the left wing, mirrored,
+    so it reads right through the paper. It is laid out in folded coordinates in the
+    middle of the wing, 4 cm from the tail, clear of the stabilizer and flap lines."""
+    y = d["h"] - 40
+    tip = max(v[0] for f in st for v in f.cur())
+    parts = _near_top(d, st, [(d["hinge"] + 2, y), (tip, y)], back_too=True)
+    if not parts:
+        return None
+    *_, ca, cb = max(parts, key=lambda t: math.dist(t[2], t[3]))
+    xm = (ca[0] + cb[0]) / 2
+    pt = Point(xm, y)
+    top = max(
+        (f for f in st if d["near"](f) and Polygon(f.cur()).buffer(0).contains(pt)),
+        key=lambda f: f.z,
+    )
+    w = d["w"]
+    mirror_text = (-1, 0, 0, 1, 2 * xm, 0)  # the glyphs turned over: read from behind
+    to_left = (-1, 0, 0, 1, w, 0)  # the right half's spot on the left wing
+    return comp(to_left, comp(inv(top.M), comp(mirror_text, (1, 0, 0, 1, xm, y + 2))))
 
 
 def notch_spot(d: dict[str, Any], st) -> tuple[tuple, tuple]:
@@ -168,7 +206,13 @@ def _step_panels(spec: Spec, d: dict[str, Any]) -> list[Panel]:
     panels = []
     for s in m.steps:
         opt = _optional(s)
-        if wings and opt:
+        if wings and opt and any("fin" in f.tags for f in s["after"]):
+            # the fin standing up between the opened wings, seen from behind
+            fin = wings.plane3d(
+                s["after"], dihedral=spec.dihedral, tab=lambda f: "fin" in f.tags
+            )
+            v = view(fin, 30, 20)
+        elif wings and opt:
             v = view(wings.plane3d(s["after"], dihedral=-89), 300, 25)
         elif wings and s["n"] == wn:
             v = view(wings.plane3d(s["before"], dihedral=-40), 120, 35)
@@ -196,10 +240,7 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
                 "bend",
                 1.4,
             )
-        for xs in ((hg + f.x0, hg + f.x1), (w - hg - f.x0, w - hg - f.x1)):
-            extra.extend((0, "cut", (x, h), (x, h - f.depth), None) for x in xs)
-            extra.append((0, "bend", (xs[0], h - f.depth), (xs[1], h - f.depth), None))
-        extra[0] = (*extra[0][:4], "cut")
+        extra += _flap_lines(d, f)
     if e := spec.elevators:
         ye = h - e.size
         for sg in (-1, 1):  # each wing reaches w - hg out from the hinge
@@ -232,6 +273,33 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
             (0, "bend", (x, s.sheet_from), (x, h), "tip") for x in (w - s.size, s.size)
         )
     return overlay, extra
+
+
+def _flap_lines(d: dict[str, Any], f: Flaps) -> list:
+    """The flaps' slits and bend line on the sheet, where the top layer of the wing
+    shows them; under a flap (D, E, G) on its inside, solid, to show through."""
+    hg, w, h = d["hinge"], d["w"], d["h"]
+    st = d["m"].steps[-1]["before"]
+    segs = [
+        ("cut", (hg + f.x0, h), (hg + f.x0, h - f.depth)),
+        ("cut", (hg + f.x1, h), (hg + f.x1, h - f.depth)),
+        ("bend", (hg + f.x0, h - f.depth), (hg + f.x1, h - f.depth)),
+    ]
+    out = []
+    for kind, a, b in segs:
+        seg = [(a[0], a[1] + 0.5) if kind == "cut" else a, b]
+        parts, k = _near_top(d, st, seg, min_len=1), kind
+        if not parts:
+            parts = _near_top(d, st, seg, back_too=True, min_len=1)
+            k = "cut-through" if kind == "cut" else "through"
+        for sa, sb, _, _ in parts:
+            out.append((0, k, sa, sb, None))
+            out.append((0, k, (w - sa[0], sa[1]), (w - sb[0], sb[1]), None))
+    cuts = [i for i, e in enumerate(out) if e[1].startswith("cut")]
+    if cuts:  # one "cut" badge, on the longest slit: it has room for it
+        i = max(cuts, key=lambda i: math.dist(out[i][2], out[i][3]))
+        out[i] = (*out[i][:4], "cut")
+    return out
 
 
 def _stab_landing(d: dict[str, Any], st, xl: float, parts, through: bool) -> list:
@@ -297,7 +365,12 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
         )
     if spec.flaps:
         panels.append(
-            Panel(len(panels) + n + 1, spec.flaps.text, marked or wings.top(st))
+            Panel(
+                len(panels) + n + 1,
+                spec.flaps.text,
+                marked or wings.top(st),
+                optional=spec.flaps.optional,
+            )
         )
     if spec.notch:
         panels.append(
@@ -313,6 +386,15 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
             )
         )
     return panels, view(final, *spec.finish_view, 600, 330), extra
+
+
+def _label_spot(spec: Spec, d: dict[str, Any]) -> tuple | None:
+    """The name on a wing if it fits there on the printed side, else on the body."""
+    if "hinge" not in d or not spec.sheet_label:
+        return None
+    st = d["m"].steps[-1]["before"]
+    need = 2 * label_half(spec.sheet_label, spec.sheet_tag)
+    return wing_spot(d, st, need) or through_spot(d, st)
 
 
 def build(spec: Spec) -> Plane:
@@ -353,7 +435,7 @@ def build(spec: Spec) -> Plane:
             dots=dots,
             label=spec.sheet_label,
             tag=spec.sheet_tag,
-            label_at=wing_spot(d, m.steps[-1]["before"]) if "hinge" in d else None,
+            label_at=_label_spot(spec, d),
         ),
         width=w,
         height=h,

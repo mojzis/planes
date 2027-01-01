@@ -125,8 +125,9 @@ def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 7
     assert [x.optional for x in panels if "notch:" in x.text] == [True] * 7
     assert "tip</text>" in plane("lab-a-base").line_sheet
-    heavy = plane("lab-d-heavy-nose").line_sheet  # tips under a flap: solid line
-    assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 2
+    heavy = plane("lab-d-heavy-nose").line_sheet  # under a flap: solid lines
+    # 2 stabilizer lines and 2 steering flap bends, printed inside the flaps
+    assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 4
 
 
 def test_origami_planes_start_from_their_square():
@@ -211,8 +212,13 @@ def test_series_planes_get_the_series_box_and_badges():
     assert a.series == "lab"
     assert a.badges[0] == "Plane A"
     assert "What changed:" in (a.box or "")
-    assert "Write <b>A</b>" in a.panels[6].text
-    assert "1.6 cm" in a.panels[5].text
+
+
+def test_series_planes_say_to_write_their_letter_after_the_wing_fold():
+    texts = [p.text for p in plane("lab-a-base").panels]
+    wings = next(i for i, t in enumerate(texts) if t.startswith("Fold the wings"))
+    assert "1.6 cm" in texts[wings]
+    assert "Write <b>A</b>" in texts[wings + 1]
 
 
 def test_stabilizers_get_their_own_step_or_join_the_open_step():
@@ -300,12 +306,34 @@ def test_darts_get_an_optional_strong_nose_printed_on_the_sheet():
     nose = [p for p in a.panels if "<b>Strong nose:</b>" in p.text]
     assert len(nose) == 1 and nose[0].optional
     assert ">5</text>" in a.line_sheet  # its number is on the sheet
-    assert not any("Strong nose" in p.text for p in plane("lab-d-heavy-nose").panels)
+    heavy = [p for p in plane("lab-g-locked-nose").panels if "Strong nose" in p.text]
+    assert len(heavy) == 1 and "(2 cm)" in heavy[0].text  # a thick nose: tucked less
+
+
+def test_lab_planes_get_an_optional_tail_fin_and_steering_flaps():
+    for p in series_planes(lab()):
+        fin = [x for x in p.panels if x.text.startswith("<b>Tail fin:</b>")]
+        flaps = [x for x in p.panels if x.text.startswith("<b>Steering flaps:</b>")]
+        assert len(fin) == 1 and fin[0].optional, p.slug
+        assert len(flaps) == 1 and flaps[0].optional, p.slug
+        assert "cut</text>" in p.line_sheet, p.slug
+
+
+def test_lab_d_and_g_print_their_name_inside_the_wing_flap_mirrored():
+    for slug in ("lab-d-heavy-nose", "lab-g-locked-nose"):
+        assert 'transform="matrix(' in plane(slug).line_sheet
+    assert 'transform="matrix(' not in plane("lab-a-base").line_sheet
+
+
+def _wing_text(slug):
+    return next(
+        p.text for p in plane(slug).panels if p.text.startswith("Fold the wings")
+    )
 
 
 def test_b_folds_its_wings_at_1_2_cm_and_f_at_0_8_cm():
-    assert "down 1.2 cm" in plane("lab-b-big-wings").panels[5].text
-    assert "down 0.8 cm" in plane("lab-f-giant-wings").panels[5].text
+    assert "down 1.2 cm" in _wing_text("lab-b-big-wings")
+    assert "down 0.8 cm" in _wing_text("lab-f-giant-wings")
 
 
 def test_lab_g_locks_the_peeking_point_over_the_corners():

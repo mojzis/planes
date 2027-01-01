@@ -21,7 +21,9 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   lie on the top, front-facing layer when they are folded.
   Optional landing marks (where a folded edge lands, also for stabilizers: decisions
   0009, 0010), notch dots and a short label for series planes (a nice name with
-  `LAB A` small beside it).
+  `LAB A` small beside it), on the wing where its top layer is printed side up; where
+  the wing is a flap showing its blank side (Lab D, G) it is printed mirrored on the
+  flap's inside, to read through the paper (decision 0012).
 - `planes/data/`: one file per plane (`PLANE = Spec(...)`) or series of planes
   (`SERIES = Series(...)`, e.g. the Arrow lab): words, fold model, stabilizers, flaps, elevators.
   `order` sets the catalogue order. Files starting with `_` hold shared bits.
@@ -43,7 +45,8 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   video's last frame, `python -m planes.youtube posters`). A plane page with a video
   shows the poster and loads the `youtube-nocookie.com` player only on a click.
 - `planes/parts.py`: the "parts of a plane" page: Lab A from above and from the
-  side with labels, the parts and fold words (with Czech), notch and launcher steps.
+  side with labels, the parts and fold words (English only), a notch close-up, notch
+  and launcher steps.
 - `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
 - `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in
   `cad/out/`. See [cad/README.md](../cad/README.md).

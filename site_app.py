@@ -90,6 +90,7 @@ class PlanesApp(deedum.App):
             return {
                 "top": Markup(parts.top_view()),  # noqa: S704
                 "side": Markup(parts.side_view()),  # noqa: S704
+                "notch_pic": Markup(parts.notch_view()),  # noqa: S704
                 "defs": Markup(defs(210, 297)),  # noqa: S704
                 "parts": parts.PARTS,
                 "folds": parts.FOLDS,
@@ -155,7 +156,7 @@ PARTS_URL = "parts/"
 def _parts_markdown() -> str:
     """The parts page as plain text, for ``index.md`` and ``llms-full.txt``."""
     lines = ["# Parts of a plane", ""]
-    lines += [f"- **{n}** ({cz}): {what}" for n, cz, what in parts.PARTS + parts.FOLDS]
+    lines += [f"- **{n}**: {what}" for n, what in parts.PARTS + parts.FOLDS]
     lines += ["", "## Make the rubber band notch", ""]
     lines += [f"{i}. {_plain(s)}" for i, s in enumerate(parts.NOTCH_STEPS, 1)]
     lines += ["", "## A rubber band launcher", ""]
