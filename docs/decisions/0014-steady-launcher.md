@@ -1,6 +1,6 @@
 # 0014 A steady rubber band launcher on its own page
 
-Date: 2027-01-01
+Date: 2027-01-01 (pull angle and launch tilt added the same day)
 Status: accepted
 
 ## Context
@@ -22,6 +22,11 @@ sides can work with a groove for the keel.
   1.8 mm over the rails and 3.2 mm over the track's side edges (`clearances()`).
 - When the band goes straight it is 4 mm below the keel, so it drops out of the
   slanting slot and the plane flies over it. The rails end at the track's front end.
+- The band pulls 4.1° down at the science mark and 2.9° at maximum (ends 4 mm low),
+  turning steeply down (23°) only at the end, which unhooks it. Ends may rise to 2 mm
+  below the track top (3.1° and 2.2°), never to the notch or above the track top.
+- The track points up: a book under its front end, about 5° to start (4 cm under a
+  45 cm track), 10° at most, the same for every plane compared.
 - Pull marks at 10 cm ("science") and 15 cm ("maximum").
 - Plan B, described only: a slider between the rails pushed by the band.
 - Badged "Not built yet" until the user has built and tried it.
