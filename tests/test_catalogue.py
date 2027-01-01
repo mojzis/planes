@@ -100,7 +100,8 @@ def test_line_sheet_numbers_never_cover_each_other(slug):
 def test_lab_sheets_show_where_the_edges_land(slug):
     sheet = plane(slug).line_sheet
     assert sheet.count(f'stroke="{TARGET}" stroke-width="0.3"') >= 2
-    assert sheet.count('r="3" fill="#212529"') == 2  # the notch, one dot a side
+    # the notch: one bar across the middle fold, so it shows on the keel
+    assert len(re.findall(r'x1="9\d\.\d\d" y1="[\d.]+" x2="11\d\.\d\d"', sheet)) == 1
 
 
 def test_corner_folds_land_the_side_edge_across_the_sheet():
@@ -113,11 +114,23 @@ def test_corner_folds_land_the_side_edge_across_the_sheet():
     assert not [a for _, a, b in bands if a[0] == pytest.approx(105) == b[0]]
 
 
-def test_the_notch_is_under_fold_2s_number_on_lab_a():
-    sheet = plane("lab-a-base").line_sheet
-    dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="3"', sheet)
-    left = min((float(x), float(y)) for x, y in dots)
-    assert abs(left[0] + left[1] - 105) < 6  # on the line of fold 2: x + y = 10.5 cm
+def _keel_mark(slug):
+    bar = (
+        r'x1="(9\d\.\d\d)" y1="([\d.]+)" x2="(11\d\.\d\d)" y2="[\d.]+" stroke="#212529"'
+    )
+    x1, y, x2 = re.findall(bar, plane(slug).line_sheet)[0]
+    return (float(x1) + float(x2)) / 2, float(y)
+
+
+def test_the_notch_mark_is_on_the_keel_7_5_cm_behind_the_nose_of_a_dart():
+    assert _keel_mark("lab-a-base") == pytest.approx((105, 75))
+
+
+def test_heavy_nose_planes_mark_the_keel_behind_the_triangle_that_covers_it():
+    assert _keel_mark("lab-d-heavy-nose")[1] == pytest.approx(215)  # notch at 180
+    assert _keel_mark("lab-g-locked-nose")[1] == pytest.approx(230)  # notch at 195
+    step = next(p for p in plane("lab-d-heavy-nose").panels if "notch:" in p.text)
+    assert "3.5 cm in front of the mark" in step.text
 
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():

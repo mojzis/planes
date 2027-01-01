@@ -108,7 +108,8 @@ def side_view() -> str:
     marks = (
         f'<line x1="0" y1="{-hg:.1f}" x2="{h:.1f}" y2="{-hg:.1f}" stroke="#1971c2" '
         'stroke-width="1.2" stroke-dasharray="5,3"/>'
-        f'<circle cx="{nx:.1f}" cy="{-c - 4:.1f}" r="3" fill="{INK}"/>'
+        f'<line x1="{nx - 4:.1f}" y1="{-c:.1f}" x2="{nx + 4:.1f}" y2="{-c:.1f}" '
+        f'stroke="{INK}" stroke-width="3"/>'
         f'<path d="M{nx + 3:.1f},{-c + 0.5:.1f} L{nx - 4:.1f},{-c - 9:.1f}" '
         f'stroke="{RED}" stroke-width="2" stroke-linecap="round"/>'
         f'<polygon points="{fin_pts}" fill="none" stroke="{INK}" stroke-width="0.9" '
@@ -117,7 +118,7 @@ def side_view() -> str:
     size = 6.5
     labels = (
         _label((nose + 1, -c - 1), (nose + 8, -c + 16), "nose", size=size)
-        + _label((nx, -c - 4), (nx + 14, -c + 16), "notch", size=size)
+        + _label((nx, -c), (nx + 14, -c + 16), "notch", size=size)
         + _label((200, -c), (210, -c + 16), "keel (the middle fold)", size=size)
         + _label((45, -hg), (30, -hg - 22), "wing fold", size=size)
         + _label((150, -c - 8), (150, -hg - 30), "body", anchor="middle", size=size)
@@ -156,6 +157,8 @@ def notch_view() -> str:
         f'fill="{TAPE}" fill-opacity="0.75" stroke="#e0c341" stroke-width="0.3"/>'
     )
     slot = (
+        f'<line x1="{nx - 5:.1f}" y1="{k:.1f}" x2="{nx + 6:.1f}" y2="{k:.1f}" '
+        f'stroke="{INK}" stroke-width="1.4"/>'
         f'<path d="M{nx + 3:.1f},{k + 0.3:.1f} L{top[0]:.1f},{top[1]:.1f}" '
         f'stroke="{RED}" stroke-width="1.1" stroke-linecap="round"/>'
     )
@@ -181,7 +184,7 @@ def notch_view() -> str:
         lab((nx + 0.5, k - 4.5), (nx + 12, k - 14), "slot: 5 mm, slanting to the nose")
         + lab(top, (nx + 6, k - 21), "the band sits at the top of the slot")
         + lab((nx - 8, k - 10), (nx - 22, k - 17), "tape", "end")
-        + lab((nx + 36, k), (nx + 40, k + 6), "keel")
+        + lab((nx + 5, k + 0.7), (nx + 10, k + 6), "black mark on the keel")
         + lab((x0 + 14, k + 8.6), (x0 + 18, k + 19), "band to the launcher")
         + f'<text x="{nx + 19:.1f}" y="{k + 12.5:.1f}" font-size="2.8" '
         f'font-weight="700" fill="{INK}" text-anchor="middle" font-family="Inter">'
@@ -234,8 +237,11 @@ PARTS = (
     (
         "Tail fin",
         "The little triangle sticking up between the wings at the back: the back "
-        "corner of the body pushed up inside. It helps the plane fly straight, like "
-        "the feathers on an arrow, and holds the two halves together at the tail.",
+        "corner of the body pushed up inside. Like the feathers on an arrow it helps "
+        "the plane fly straight, though the body under the wings already does most "
+        "of that, and it is small (about 1 cm). Bend its back edge a little to one "
+        "side and it steers like a rudder. It holds the halves together only at the "
+        "very back.",
     ),
     (
         "Back edges (elevators)",
@@ -284,12 +290,14 @@ FOLDS = (
 )
 
 NOTCH_STEPS = (
-    "Fold the plane first. Find the black dot near the bottom of the body, 7.5 cm "
-    "behind the nose. It is printed inside, so hold the plane up against a window if "
-    "you can't see it.",
-    "Put a piece of tape around the bottom of the body over the dot, both sides. It "
+    "Fold the plane first. Find the black mark on the keel, the bottom edge of the "
+    "body, 7.5 cm behind the nose: it shows where the edges of the flaps meet. On D, "
+    "E and G the nose triangle covers the keel there, so their mark is further back, "
+    "just behind the triangle's point, and the notch goes in front of it (the step "
+    "on each plane says how far).",
+    "Put a piece of tape around the bottom of the body over the mark, both sides. It "
     "stops the slot tearing.",
-    "With a grown-up, cut a 5 mm slot up into the body at the dot, slanting towards "
+    "With a grown-up, cut a 5 mm slot up into the body at the mark, slanting towards "
     "the nose. The band sits at the top of the slot and slips out when it goes slack.",
     "Pulling hard, and the nose folds up? Fold the <b>strong nose</b> (recommended "
     "on every lab plane, it also survives crashes): the point tucks inside and holds "
