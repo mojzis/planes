@@ -303,13 +303,3 @@ NOTCH_STEPS = (
     "on every lab plane, it also survives crashes): the point tucks inside and holds "
     "the halves together. On A, B, C and F the slot cuts through it too.",
 )
-
-LAUNCHER_STEPS = (
-    "Take a pencil or a short ruler and a rubber band. Loop the band over one end and "
-    "tape it down, so it sticks out like a hook.",
-    "Hold the stick in one hand, pointing forward. With the other hand, hook the band "
-    "into the notch and hold the plane by the tail.",
-    "Pull the tail back, always the same length (mark it on the stick for a fair "
-    "test). Aim a little up, never at people or animals, and let go.",
-    "No stick? Hook the band over your thumb and first finger spread like a V.",
-)

@@ -59,3 +59,7 @@ table.words th, table.words td { border-bottom: 1px solid #dee2e6; padding: .45r
 .notch-pic figcaption { text-align: center; color: #495057; font-size: .9rem }
 ol.how { max-width: 44rem; line-height: 1.5; padding-left: 1.4rem }
 ol.how li { margin-bottom: .4rem }
+.wide-pic { margin: .5rem 0 1rem; max-width: 48rem; border: 1px solid #dee2e6; border-radius: 10px; padding: .5rem }
+.wide-pic svg { width: 100%; height: auto; display: block }
+.wide-pic figcaption { text-align: center; color: #495057; font-size: .9rem }
+p.text { max-width: 44rem; line-height: 1.5 }

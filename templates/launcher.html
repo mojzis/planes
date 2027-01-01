@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>{{ page.title }}</h1>
+<div><span class="badge">Not built yet</span></div>
+<p class="lead">Two launchers for planes with a <a href="{{ url('parts/') }}">rubber band
+notch</a>: a quick one from a pencil, and a steady one that launches every plane the
+same way, so flights can be compared.</p>
+<h2>Quick: a pencil and a band</h2>
+<ol class="how">{% for s in quick %}<li>{{ s }}</li>{% endfor %}</ol>
+<h2>Steady: a track with two low rails</h2>
+{% for s in why %}<p class="text">{{ s }}</p>{% endfor %}
+<figure class="wide-pic">{{ top }}<figcaption>From above, pulled back to the maximum mark</figcaption></figure>
+<h3>How the band and the rails work together</h3>
+<figure class="wide-pic">{{ front }}<figcaption>From the front</figcaption></figure>
+<ol class="how">{% for s in band %}<li>{{ s }}</li>{% endfor %}</ol>
+<figure class="wide-pic">{{ side }}<figcaption>From the side</figcaption></figure>
+<h3>Build it</h3>
+<ol class="how">{% for s in build %}<li>{{ s }}</li>{% endfor %}</ol>
+<h3>Launch</h3>
+<ol class="how">{% for s in launch %}<li>{{ s }}</li>{% endfor %}</ol>
+<h3>If the band catches</h3>
+<p class="text">{{ slider }}</p>
+<p><a href="{{ url('parts/') }}">← Parts of a plane</a> · <a href="{{ url('lab/') }}">Arrow lab</a> · <a href="{{ url('') }}">all planes</a></p>
+{% endblock %}

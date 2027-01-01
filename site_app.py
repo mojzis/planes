@@ -14,7 +14,7 @@ import deedum
 from deedum import Page
 from markupsafe import Markup
 
-from planes import parts
+from planes import launcher, parts
 from planes.catalogue import Plane, planes, series, series_planes
 from planes.printing import COUNT, card_path, panel_html, write_build_files
 from planes.sheets import defs, legend
@@ -66,9 +66,20 @@ class PlanesApp(deedum.App):
                 PARTS_URL,
                 title="Parts of a plane",
                 description="What the parts of a paper plane are called and what they "
-                "do, the words on the fold sheets, and a rubber band launcher.",
+                "do, the words on the fold sheets, and the rubber band notch.",
                 template="parts.html",
                 source=_parts_markdown(),
+                image=card_path(""),
+            )
+        )
+        pages.append(
+            self.page(
+                LAUNCHER_URL,
+                title="Rubber band launcher",
+                description="Launch paper planes with a rubber band: a quick pencil "
+                "launcher and a steady track with low rails for fair tests.",
+                template="launcher.html",
+                source=_launcher_markdown(),
                 image=card_path(""),
             )
         )
@@ -95,7 +106,18 @@ class PlanesApp(deedum.App):
                 "parts": parts.PARTS,
                 "folds": parts.FOLDS,
                 "notch": [Markup(s) for s in parts.NOTCH_STEPS],  # noqa: S704
-                "launcher": parts.LAUNCHER_STEPS,
+            }
+        if page.url == LAUNCHER_URL:
+            return {
+                "top": Markup(launcher.top_view()),  # noqa: S704
+                "side": Markup(launcher.side_view()),  # noqa: S704
+                "front": Markup(launcher.front_view()),  # noqa: S704
+                "quick": launcher.QUICK,
+                "why": launcher.WHY,
+                "band": [Markup(s) for s in launcher.HOW_BAND_AND_RAILS],  # noqa: S704
+                "build": [Markup(s) for s in launcher.BUILD],  # noqa: S704
+                "launch": launcher.LAUNCH,
+                "slider": launcher.SLIDER,
             }
         if s := self.series.get(page.url):
             return {
@@ -151,6 +173,7 @@ class PlanesApp(deedum.App):
 
 
 PARTS_URL = "parts/"
+LAUNCHER_URL = "launcher/"
 
 
 def _parts_markdown() -> str:
@@ -159,9 +182,24 @@ def _parts_markdown() -> str:
     lines += [f"- **{n}**: {what}" for n, what in parts.PARTS + parts.FOLDS]
     lines += ["", "## Make the rubber band notch", ""]
     lines += [f"{i}. {_plain(s)}" for i, s in enumerate(parts.NOTCH_STEPS, 1)]
-    lines += ["", "## A rubber band launcher", ""]
-    lines += [f"{i}. {s}" for i, s in enumerate(parts.LAUNCHER_STEPS, 1)]
     return "\n".join(lines) + "\n"
+
+
+def _launcher_markdown() -> str:
+    """The launcher page as plain text, for ``index.md`` and ``llms-full.txt``."""
+    sections = (
+        ("Quick: a pencil and a band", launcher.QUICK),
+        ("Steady: a track with two low rails", launcher.WHY),
+        ("How the band and the rails work together", launcher.HOW_BAND_AND_RAILS),
+        ("Build it", launcher.BUILD),
+        ("Launch", launcher.LAUNCH),
+        ("If the band catches", (launcher.SLIDER,)),
+    )
+    lines = ["# Rubber band launcher", "", "Not built yet.", ""]
+    for title, steps in sections:
+        lines += [f"## {title}", ""]
+        lines += [f"{i}. {_plain(s)}" for i, s in enumerate(steps, 1)] + [""]
+    return "\n".join(lines)
 
 
 def _plain(text: str) -> str:

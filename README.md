@@ -38,7 +38,9 @@ Site: <https://mojzis.github.io/planes/>
 Two series of planes that each change one thing, with a score card: the **Arrow lab**
 (wing size, nose weight, a big-wing heavy nose, a locked nose, a locked wide plane) and the **Glider lab** (Albatross with no flaps, big flaps,
 wings in a V). A **parts of a plane** page names every part, says what it does, and
-shows how to make a rubber band notch (with a close-up) and launcher. Every Arrow lab
+shows how to make a rubber band notch (with a close-up). A **rubber band launcher**
+page has a quick pencil launcher and a steady track with low rails for fair tests (not
+built yet). Every Arrow lab
 plane has optional steps for a strong nose (except H: its nose is too wide to tuck), a tail fin
 and steering flaps.
 
