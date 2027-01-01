@@ -50,7 +50,7 @@ def origami(cm: int) -> Paper:
 
 
 LAYERS_NOTE = "Some later folds go through layers: follow the steps pages."
-CUT_NOTE = "Cut the black lines with a grown-up."
+CUT_NOTE = "Cut the black lines."
 
 
 @dataclass(frozen=True)
@@ -215,8 +215,7 @@ class Series:
                 badges=(f"Plane {p.letter}", *self.badges, *p.badges),
                 tips=self.tips,
                 model=p.model,
-                open_text=f"{p.open_text} Write <b>{p.letter}</b> on both "
-                "wings so you know which plane is which.",
+                open_text=p.open_text,
                 dihedral=self.dihedral if p.dihedral is None else p.dihedral,
                 stabilizers=self.stabilizers,
                 flaps=p.flaps or self.flaps,

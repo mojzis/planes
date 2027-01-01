@@ -36,10 +36,10 @@ Site: <https://mojzis.github.io/planes/>
 | Square Glider | 15 cm origami square, rolled front edge (not test-flown yet) | no |
 
 Two series of planes that each change one thing, with a score card: the **Arrow lab**
-(wing size, nose weight, a big-wing heavy nose, a locked nose, a locked dart) and the **Glider lab** (Albatross with no flaps, big flaps,
+(wing size, nose weight, a big-wing heavy nose, a locked nose, a locked wide plane) and the **Glider lab** (Albatross with no flaps, big flaps,
 wings in a V). A **parts of a plane** page names every part, says what it does, and
 shows how to make a rubber band notch (with a close-up) and launcher. Every Arrow lab
-plane has optional steps for a strong nose (except H: its lock does that job), a tail fin
+plane has optional steps for a strong nose (except H: its nose is too wide to tuck), a tail fin
 and steering flaps.
 
 ## How it works

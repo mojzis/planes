@@ -297,7 +297,7 @@ NOTCH_STEPS = (
     "on each plane says how far).",
     "Put a piece of tape around the bottom of the body over the mark, both sides. It "
     "stops the slot tearing.",
-    "With a grown-up, cut a 5 mm slot up into the body at the mark, slanting towards "
+    "Cut a 5 mm slot up into the body at the mark, slanting towards "
     "the nose. The band sits at the top of the slot and slips out when it goes slack.",
     "Pulling hard, and the nose folds up? Fold the <b>strong nose</b> (recommended "
     "on every lab plane, it also survives crashes): the point tucks inside and holds "

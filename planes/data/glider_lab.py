@@ -7,7 +7,7 @@ FLAPS = Flaps(
     35,
     65,
     20,
-    "With a grown-up, cut 2 slits 2 cm long, 3 cm apart, into the back of each "
+    "Cut 2 slits 2 cm long, 3 cm apart, into the back of each "
     "wing. Bend the flaps up 3 mm, just a little.",
 )
 
@@ -25,7 +25,7 @@ SERIES = Series(
     teaser="Four Albatross gliders, each changing one thing: no flaps, big flaps, "
     "wings in a V. Guess, fly, compare, with a score card to fill in.",
     howto="<b>How to be a glider scientist</b><ol>"
-    "<li>Fold plane A first, then B, C and D. Write the letter on each.</li>"
+    "<li>Fold plane A first, then B, C and D.</li>"
     "<li>Before you throw, <b>guess</b>: which will glide farthest? Which will "
     "fly the smoothest? Write it down.</li>"
     "<li>Launch each plane 3 times from the same spot, the same height, with the "
@@ -93,7 +93,7 @@ SERIES = Series(
                 25,
                 85,
                 30,
-                "With a grown-up, cut 2 slits 3 cm long, 6 cm apart, into the back "
+                "Cut 2 slits 3 cm long, 6 cm apart, into the back "
                 "of each wing. Bend the flaps up 3 mm, the same as on plane A.",
             ),
             badges=("Scissors for 4 small cuts",),

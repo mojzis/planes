@@ -24,7 +24,7 @@ PLANE = Spec(
         35,
         65,
         20,
-        "With a grown-up, cut 2 slits 2 cm long, 3 cm apart, into the back of "
+        "Cut 2 slits 2 cm long, 3 cm apart, into the back of "
         "each wing. Bend the flaps up a little.",
     ),
     finish_view=(125, 30),

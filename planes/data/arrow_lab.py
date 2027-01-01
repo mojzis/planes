@@ -14,7 +14,7 @@ SERIES = Series(
     teaser="Eight almost identical planes, each changing one thing: wing size, nose "
     "weight. Guess, fly, compare, with a score card to fill in.",
     howto="<b>How to be a plane scientist</b><ol>"
-    "<li>Fold plane A first, then the others. Write the letter on each.</li>"
+    "<li>Fold plane A first, then the others.</li>"
     "<li>Before you throw, <b>guess</b>: which will fly farthest? Write it down.</li>"
     "<li>Throw each plane 3 times from the same spot, the same way. Count your steps "
     "to where it lands.</li>"
@@ -44,14 +44,14 @@ SERIES = Series(
         15,
         35,
         15,
-        "<b>Steering flaps:</b> with a grown-up, cut 2 slits 1.5 cm long, 2 cm "
+        "<b>Steering flaps:</b> cut 2 slits 1.5 cm long, 2 cm "
         "apart, into the back edge of each wing, through all the layers (black "
         "lines). Bend the flaps on the green line. Both up a little: the nose lifts. "
         "To turn left, bend the left flap up and the right one down (seen from "
         "behind); to turn right, the other way round. Start with tiny bends.",
         optional=True,
     ),
-    notch="<b>Rubber band notch:</b> {where} With a grown-up, cut a 5 mm slot up "
+    notch="<b>Rubber band notch:</b> {where} Cut a 5 mm slot up "
     "into the body there (red), slanting towards the nose. Put tape around the "
     "bottom of the body first so it doesn't tear.",
     experiments=(
@@ -144,16 +144,18 @@ SERIES = Series(
             badges=("Not test-flown yet",),
         ),
         SeriesPlane(
-            slug="lab-h-locked-dart",
+            slug="lab-h-locked-wide",
             letter="H",
-            title="LOCKED DART",
-            sub="Folded like plane B, but the point is folded down 2.5 cm over the "
-            "flaps, so it locks them at the front.",
-            changed="Same big wings as B, held shut by a lock flap instead of the "
-            "strong nose. 2.5 cm shorter.",
-            guess="Compare it with B: does the lock keep the front together at launch?",
+            title="LOCKED WIDE",
+            sub="Starts like plane G: the point peeks out and locks the corner "
+            "flaps. Then it finishes like B: no more slanted folds, wings folded 1.2 "
+            "cm from the middle.",
+            changed="G's lock and heavy nose start with B's wide wings: a short, "
+            "wide plane.",
+            guess="Compare it with B and G: does the locked nose help wide wings "
+            "glide farther?",
             nick="TERN",
-            model=lambda: dart(12, lock=25, tail_fin=True),
+            model=lambda: arrow(beak=False, lock=15, wide=True, k=12, tail_fin=True),
             badges=("Not test-flown yet",),
         ),
     ),
