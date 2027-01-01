@@ -14,7 +14,7 @@ from typing import Any
 from shapely.geometry import LineString, Point, Polygon
 
 from . import iso, render
-from .fold import Facet, ap, comp, inv
+from .fold import Facet, comp, inv
 from .render import state_svg, wing_views
 from .sheets import (
     label_half,
@@ -127,16 +127,27 @@ def _near_top(d: dict[str, Any], st, seg, back_too=False, min_len=3.0) -> list:
 
 
 NOTCH_BACK = 75
+THROUGH_UP = 20  # mm a name printed inside a flap sits higher: clear of its cuts
+KEEL_GAP = 5  # mm behind the point of a triangle that wraps the keel
 
 
-def wing_spot(d: dict[str, Any], st, need: float = 0) -> tuple[float, float] | None:
-    """A place for the plane's name on the left wing, near the back, on the printed
-    side: the middle of the widest stretch of the top layer 1 cm from the tail.
-    ``None`` when that stretch is shorter than ``need`` mm (the name would go under
-    a flap, as on Lab D and G)."""
-    y = d["h"] - 10
+def wing_spot(
+    d: dict[str, Any], st, need: float = 0, at: tuple[float, float] | None = None
+) -> tuple[float, float] | None:
+    """A place for the plane's name on the left wing, on the printed side: centred
+    on ``at`` (folded coordinates: x, baseline), or else the middle of the widest
+    stretch of the top layer 1 cm from the tail. ``None`` when the printed top layer
+    there is shorter than ``need`` mm (the name would go under a flap, as on Lab D
+    and G)."""
+    y = at[1] - 2 if at else d["h"] - 10
     tip = max(v[0] for f in st for v in f.cur())
     parts = _near_top(d, st, [(d["hinge"] + 2, y), (tip, y)])
+    if at:
+        lo, hi = at[0] - need / 2, at[0] + need / 2
+        fits = any(
+            min(ca[0], cb[0]) <= lo and max(ca[0], cb[0]) >= hi for *_, ca, cb in parts
+        )
+        return (d["w"] - at[0], at[1]) if fits else None
     if not parts:
         return None
     a, b, _, _ = max(parts, key=lambda t: math.dist(t[0], t[1]))
@@ -145,19 +156,19 @@ def wing_spot(d: dict[str, Any], st, need: float = 0) -> tuple[float, float] | N
     return d["w"] - (a[0] + b[0]) / 2, y + 2
 
 
-def through_spot(d: dict[str, Any], st) -> tuple[float, ...] | None:
+def through_spot(d: dict[str, Any], st, base: float) -> tuple[float, ...] | None:
     """When the back of the wing is a flap showing its blank side (Lab D and G): an
     SVG matrix that prints the name on the flap's inside on the left wing, mirrored,
-    so it reads right through the paper. It is laid out in folded coordinates in the
-    middle of the wing, 4 cm from the tail, clear of the stabilizer and flap lines."""
-    y = d["h"] - 40
+    so it reads right through the paper. Laid out in folded coordinates with its
+    baseline at ``base``, in the middle of the flap's width there."""
     tip = max(v[0] for f in st for v in f.cur())
-    parts = _near_top(d, st, [(d["hinge"] + 2, y), (tip, y)], back_too=True)
+    seg = [(d["hinge"] + 2, base - 2), (tip, base - 2)]
+    parts = _near_top(d, st, seg, back_too=True)
     if not parts:
         return None
     *_, ca, cb = max(parts, key=lambda t: math.dist(t[2], t[3]))
     xm = (ca[0] + cb[0]) / 2
-    pt = Point(xm, y)
+    pt = Point(xm, base - 2)
     top = max(
         (f for f in st if d["near"](f) and Polygon(f.cur()).buffer(0).contains(pt)),
         key=lambda f: f.z,
@@ -165,34 +176,51 @@ def through_spot(d: dict[str, Any], st) -> tuple[float, ...] | None:
     w = d["w"]
     mirror_text = (-1, 0, 0, 1, 2 * xm, 0)  # the glyphs turned over: read from behind
     to_left = (-1, 0, 0, 1, w, 0)  # the right half's spot on the left wing
-    return comp(to_left, comp(inv(top.M), comp(mirror_text, (1, 0, 0, 1, xm, y + 2))))
+    return comp(to_left, comp(inv(top.M), comp(mirror_text, (1, 0, 0, 1, xm, base))))
 
 
-def notch_spot(d: dict[str, Any], st) -> tuple[tuple, tuple]:
-    """Where the rubber band notch goes: on the bottom of the body, ``NOTCH_BACK`` mm
-    behind the nose (where the boys cut it on Lab A: under fold 2's number). Returns (sheet point, folded point) of a dot just above the
-    bottom edge, on the outside layer there. That layer may show its back: the
-    solid dot then shows through the paper. The far side gets the mirror image."""
-    ys = [v[1] for f in st for v in f.cur()]
-    nose = min(ys)
+def notch_spot(d: dict[str, Any], st) -> tuple[float, float]:
+    """Where the rubber band notch goes, ``NOTCH_BACK`` mm behind the nose (where the
+    boys cut it on Lab A: under fold 2's number), and where its mark goes on the keel:
+    ``(notch y, mark y)``, the same on the sheet and the folded plane.
+
+    The mark is a bar across the middle fold: the printed side is the outside of
+    the keel, between the edges of the flaps that meet there. On the heavy-nose
+    Arrows (D, E, G) the top triangle wraps the keel, blank side out, down to its
+    point (``keel_from``), so the mark goes ``KEEL_GAP`` mm behind that point."""
+    nose = min(v[1] for f in st for v in f.cur())
     y = nose + NOTCH_BACK
-    x = d["w"] / 2 + min(4.0, (d["hinge"] - d["w"] / 2) / 2)
-    pt = Point(x, y)
-    top = max(
-        (f for f in st if d["near"](f) and Polygon(f.cur()).buffer(0).contains(pt)),
-        key=lambda f: f.z,
-    )
-    return ap(inv(top.M), (x, y)), (x, y)
+    covered = d.get("keel_from", 0)
+    return y, (y if covered <= y else covered + KEEL_GAP)
+
+
+def notch_text(spec: Spec, d: dict[str, Any]) -> str:
+    """The notch step: where to find the mark on this plane."""
+    y, mark = notch_spot(d, d["m"].steps[-1]["before"])
+    if mark == y:
+        where = (
+            "Find the black mark on the keel, the bottom edge of the body, 7.5 cm "
+            "behind the nose."
+        )
+    else:
+        cm = f"{(mark - y) / 10:g}"
+        where = (
+            "The nose triangle covers the keel 7.5 cm behind the nose, so the black "
+            f"mark on the keel is {cm} cm further back, just behind the triangle's "
+            f"point. The notch goes {cm} cm in front of the mark."
+        )
+    return (spec.notch or "").replace("{where}", where)
 
 
 def _notch_view(d: dict[str, Any], st) -> str:
-    """The body from the side, nose to the left, with the dot and the slot."""
+    """The body from the side, nose to the left, with the keel mark and the slot."""
     turn = (0, -1, 1, 0, 0, 0)  # (x, y) -> (y, -x): the keel at the bottom
     side = [Facet(f.poly, comp(turn, f.M), f.z, f.tags) for f in st if d["near"](f)]
-    x, y = notch_spot(d, st)[1]
+    y, ym = notch_spot(d, st)
     c = d["w"] / 2
     mark = (
-        f'<circle cx="{y:.1f}" cy="{-x:.1f}" r="5" fill="#212529"/>'
+        f'<line x1="{ym - 5:.1f}" y1="{-c:.1f}" x2="{ym + 5:.1f}" y2="{-c:.1f}" '
+        'stroke="#212529" stroke-width="5"/>'
         f'<path d="M{y + 5:.1f},{-c + 1:.1f} L{y - 6:.1f},{-c - 14:.1f}" '
         'stroke="#e03131" stroke-width="3" stroke-linecap="round"/>'
     )
@@ -374,7 +402,12 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
         )
     if spec.notch:
         panels.append(
-            Panel(len(panels) + n + 1, spec.notch, _notch_view(d, st), optional=True)
+            Panel(
+                len(panels) + n + 1,
+                notch_text(spec, d),
+                _notch_view(d, st),
+                optional=True,
+            )
         )
     if elev:
         panels.append(
@@ -389,12 +422,17 @@ def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]
 
 
 def _label_spot(spec: Spec, d: dict[str, Any]) -> tuple | None:
-    """The name on a wing if it fits there on the printed side, else on the body."""
+    """The name on a wing: printed where the top layer is printed side up, else
+    mirrored inside the flap there."""
     if "hinge" not in d or not spec.sheet_label:
         return None
     st = d["m"].steps[-1]["before"]
     need = 2 * label_half(spec.sheet_label, spec.sheet_tag)
-    return wing_spot(d, st, need) or through_spot(d, st)
+    at = None
+    if f := spec.flaps:  # just above the steering flaps, near the tail
+        at = (d["hinge"] + (f.x0 + f.x1) / 2, d["h"] - f.depth - 3)
+    base = (at[1] if at else d["h"] - 18) - THROUGH_UP
+    return wing_spot(d, st, need, at) or through_spot(d, st, base)
 
 
 def build(spec: Spec) -> Plane:
@@ -411,8 +449,7 @@ def build(spec: Spec) -> Plane:
         creases = _mirror_last(creases, m, w)
     dots = []
     if spec.notch and "hinge" in d:
-        sx, sy = notch_spot(d, m.steps[-1]["before"])[0]
-        dots = [(sx, sy), (w - sx, sy)]
+        dots = [(w / 2, notch_spot(d, m.steps[-1]["before"])[1])]
     skip = {s["n"] for s in m.steps if _optional(s) and not s.get("sheet")}
     creases = [cr for cr in creases if cr[0] not in skip]
     return Plane(

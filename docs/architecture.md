@@ -20,7 +20,7 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
 - `planes/sheets.py`: print CSS, the line legend, and the line sheet: creases that
   lie on the top, front-facing layer when they are folded.
   Optional landing marks (where a folded edge lands, also for stabilizers: decisions
-  0009, 0010), notch dots and a short label for series planes (a nice name with
+  0009, 0010), a notch mark across the middle fold (it shows on the keel) and a short label for series planes (a nice name with
   `LAB A` small beside it), on the wing where its top layer is printed side up; where
   the wing is a flap showing its blank side (Lab D, G) it is printed mirrored on the
   flap's inside, to read through the paper (decision 0012).

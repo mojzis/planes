@@ -81,7 +81,10 @@ def arrow(beak=True, big_wings=False, lock=0, strong_nose=False, tail_fin=False)
         if tail_fin:
             _tail_fin(m, C, H, k)
         _arrow_finish(m, C, H, near, far, k)
-        return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
+        # the top triangle wraps the keel, blank side out, down to its point
+        return dict(
+            m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None, keel_from=Y + C
+        )
     m.step(
         "Optional beak: fold the back bottom corner up (2.5 cm along the bottom edge), crease hard and unfold. Open the halves a little and push the corner up inside between them along the creases. It sticks up as a little fin.",
         [((C, H - 25), (C + 14, H), (C + 1, H - 1), None, "valley", "beak")],

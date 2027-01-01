@@ -18,7 +18,7 @@ rubber band hook.
 - **Stabilizer landing line**: a thin black line twice the stabilizer's size in from
   the wing tip, where the tip's edge lands when the stabilizer is folded flat first
   (thicker when it is printed inside a flap, as on D). No number.
-- **Notch dot** bigger (3 mm). The outside of the body at the notch is always the
+- **Notch dot** (replaced 2027-01-01 by a mark on the keel, decision 0012) bigger (3 mm). The outside of the body at the notch is always the
   back of a flap, on every lab plane, so no mark can be printed where it shows; the
   dot stays printed inside to show through, and the step says to hold the plane
   against a window.
