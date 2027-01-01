@@ -45,13 +45,17 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   video's last frame, `python -m planes.youtube posters`). A plane page with a video
   shows the poster and loads the `youtube-nocookie.com` player only on a click.
 - `planes/parts.py`: the "parts of a plane" page: Lab A from above and from the
-  side with labels, the parts and fold words (English only), a notch close-up, notch
-  and launcher steps.
+  side with labels, the parts and fold words (English only), a notch close-up and
+  notch steps.
+- `planes/launcher.py`: the rubber band launcher page: the quick pencil launcher and
+  the steady track (low rails, band ends lower than the track) drawn to scale from
+  above, the front and the side, with Lab A's outline from the fold model.
+  `clearances()` checks the band passes over the rails (decision 0014).
 - `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
 - `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in
   `cad/out/`. See [cad/README.md](../cad/README.md).
 - `site_app.py`: deedum `App`: catalogue page, plane pages, a page per series, the
-  parts page, PDFs in
+  parts and launcher pages, PDFs in
   `after_build`. Templates in `templates/`, CSS in `static/`.
 
 ## Flows
