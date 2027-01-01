@@ -75,12 +75,14 @@ class Stabilizers:
 @dataclass(frozen=True)
 class Flaps:
     """Two trim flaps cut into the back of each wing: slits at ``x0`` and ``x1`` mm
-    from the body, ``depth`` mm long."""
+    from the body, ``depth`` mm long. ``optional``: an extra step, like the strong
+    nose (the steering flaps of the Arrow lab)."""
 
     x0: float
     x1: float
     depth: float
     text: str
+    optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -177,6 +179,7 @@ class Series:
     badges: tuple[str, ...] = ("Change one thing", "No scissors")
     dihedral: float = 4
     stabilizers: Stabilizers | None = None  # the same on every plane
+    flaps: Flaps | None = None  # on every plane that has none of its own
     finish_view: tuple[float, float] = (120, 32)
     short: str = ""  # the series in the line sheet's corner, e.g. "LAB"; "": title
     targets: bool = False
@@ -216,7 +219,7 @@ class Series:
                 "wings so you know which plane is which.",
                 dihedral=self.dihedral if p.dihedral is None else p.dihedral,
                 stabilizers=self.stabilizers,
-                flaps=p.flaps,
+                flaps=p.flaps or self.flaps,
                 finish_view=self.finish_view,
                 sheet_note=CUT_NOTE if p.flaps else LAYERS_NOTE,
                 box=f"<div><b>What changed:</b> {p.changed}</div>"

@@ -1,5 +1,5 @@
 from planes.models import arrow, dart
-from planes.spec import Series, SeriesPlane, Stabilizers
+from planes.spec import Flaps, Series, SeriesPlane, Stabilizers
 
 SERIES = Series(
     slug="lab",
@@ -40,6 +40,17 @@ SERIES = Series(
         "spinning when it flies fast.",
         sheet_from="auto",
     ),
+    flaps=Flaps(
+        15,
+        35,
+        15,
+        "<b>Steering flaps:</b> with a grown-up, cut 2 slits 1.5 cm long, 2 cm "
+        "apart, into the back edge of each wing, through all the layers (black "
+        "lines). Bend the flaps on the green line. Both up a little: the nose lifts. "
+        "To turn left, bend the left flap up and the right one down (seen from "
+        "behind); to turn right, the other way round. Start with tiny bends.",
+        optional=True,
+    ),
     notch="<b>Rubber band notch:</b> find the black dot near the bottom of the "
     "body, 7.5 cm behind the nose (it shows through the paper). "
     "With a grown-up, cut a 5 mm slot up into the body there (red), slanting "
@@ -62,7 +73,7 @@ SERIES = Series(
             changed="Nothing: this is the base. Wings folded 1.6 cm from the middle.",
             guess="How many steps far will it fly? Write your guess on the score card.",
             nick="SWIFT",
-            model=lambda: dart(16, strong_nose=True),
+            model=lambda: dart(16, strong_nose=True, tail_fin=True),
         ),
         SeriesPlane(
             slug="lab-b-big-wings",
@@ -73,7 +84,7 @@ SERIES = Series(
             changed="Bigger wings, smaller body.",
             guess="Will big wings fly farther, or float longer, or wobble more?",
             nick="GULL",
-            model=lambda: dart(12, strong_nose=True),
+            model=lambda: dart(12, strong_nose=True, tail_fin=True),
         ),
         SeriesPlane(
             slug="lab-c-small-wings",
@@ -83,7 +94,7 @@ SERIES = Series(
             changed="Smaller wings, deeper body.",
             guess="Will small wings go faster? Farther? Will it dive?",
             nick="FALCON",
-            model=lambda: dart(30, strong_nose=True),
+            model=lambda: dart(30, strong_nose=True, tail_fin=True),
         ),
         SeriesPlane(
             slug="lab-d-heavy-nose",
@@ -95,7 +106,7 @@ SERIES = Series(
             "too).",
             guess="Does a heavy nose fly farther, or does it dive?",
             nick="PELICAN",
-            model=lambda: arrow(beak=False),
+            model=lambda: arrow(beak=False, strong_nose=True, tail_fin=True),
         ),
         SeriesPlane(
             slug="lab-e-big-wing-arrow",
@@ -106,7 +117,9 @@ SERIES = Series(
             changed="Same heavy nose start as D, about 40% more wing.",
             guess="Compare it with D: do bigger wings make a heavy nose glide farther?",
             nick="CONDOR",
-            model=lambda: arrow(beak=False, big_wings=True),
+            model=lambda: arrow(
+                beak=False, big_wings=True, strong_nose=True, tail_fin=True
+            ),
             badges=("Not test-flown yet",),
         ),
         SeriesPlane(
@@ -118,7 +131,7 @@ SERIES = Series(
             changed="Even bigger wings, a very small body.",
             guess="Compare it with B: do even bigger wings help, or is it too wobbly?",
             nick="STORK",
-            model=lambda: dart(8, strong_nose=True),
+            model=lambda: dart(8, strong_nose=True, tail_fin=True),
         ),
         SeriesPlane(
             slug="lab-g-locked-nose",
@@ -129,7 +142,7 @@ SERIES = Series(
             changed="Same heavy nose as D, held shut by a lock flap. 1.5 cm shorter.",
             guess="Compare it with D: does the lock keep the nose in shape at launch?",
             nick="HERON",
-            model=lambda: arrow(beak=False, lock=15),
+            model=lambda: arrow(beak=False, lock=15, strong_nose=True, tail_fin=True),
             badges=("Not test-flown yet",),
         ),
     ),

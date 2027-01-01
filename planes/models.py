@@ -11,8 +11,9 @@ def halves(C):
     return near, far
 
 
-def arrow(beak=True, big_wings=False, lock=0):
-    """The heavy-nose Arrow. ``big_wings``: the last slanted fold runs from the nose
+def arrow(beak=True, big_wings=False, lock=0, strong_nose=False, tail_fin=False):
+    """The heavy-nose Arrow. ``strong_nose`` and ``tail_fin``: optional lab steps, as on
+    ``dart`` (the nose tucked only ``ARROW_NOSE`` mm: it is already thick). ``big_wings``: the last slanted fold runs from the nose
     point to the bottom corner instead of to the middle line (Lab E). ``lock``: the
     top triangle goes down this many mm lower, so the point peeks out below the
     corners and is folded up over them as a lock flap (Lab G)."""
@@ -75,6 +76,10 @@ def arrow(beak=True, big_wings=False, lock=0):
     )
     k = 16
     if not beak:
+        if strong_nose:
+            _strong_nose(m, C, W, Y, ARROW_NOSE)
+        if tail_fin:
+            _tail_fin(m, C, H, k)
         _arrow_finish(m, C, H, near, far, k)
         return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
     m.step(
@@ -269,15 +274,18 @@ def arrow_blunt():
 
 
 STRONG_NOSE = 50  # mm the dart's nose is turned back inside: past the notch
+ARROW_NOSE = 20  # the same on the heavy-nose Arrow planes: their nose is already thick
+TAIL_FIN = 40  # mm along the keel where the tail fin's fold line starts
 
 
-def dart(k=16, strong_nose=False):
+def dart(k=16, strong_nose=False, tail_fin=False):
     """Plain dart: the base plane of the Arrow lab; k is the wing fold in mm.
 
     ``strong_nose`` adds an optional step: the nose point turned back inside between
     the halves (a reverse fold), so the rubber band notch 7.5 cm back cuts through
-    the tucked point too. The line is printed on the sheet; the later steps show the
-    plane without it."""
+    the tucked point too. ``tail_fin``: the back corner of the keel pushed up inside.
+    Their lines are printed on the sheet; the later steps show the plane without
+    them."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -301,25 +309,56 @@ def dart(k=16, strong_nose=False):
         [((C, -5), (C, H + 5), (60, 280), None, "mountain")],
     )
     if strong_nose:
-        _strong_nose(m, C, W)
+        _strong_nose(m, C, W, 0, STRONG_NOSE)
+    if tail_fin:
+        _tail_fin(m, C, H, k)
     _arrow_finish(m, C, H, near, far, k)
     return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
 
 
-def _strong_nose(m, C, W):
-    """The optional tucked nose of a dart: folded, tucked between the halves, then
-    undone in the model so the following steps stay the plain plane."""
-    plain = m.snapshot()
-    y = STRONG_NOSE
-    m.step(
-        "Optional strong nose: for a strong rubber band. Fold the nose back on the line (5 cm), "
-        "crease hard and unfold. Open the halves a little and push the point in "
-        "between them, so it turns back inside. The notch then cuts through the "
-        "tucked point too, and the nose can't fold up.",
-        [((C - 5, y), (W + 5, y), (C + 3, 8), None, "valley", "nose")],
+def _strong_nose(m, C, W, tip, depth):
+    """The optional tucked nose: the point (at ``tip``) folded back ``depth`` mm,
+    tucked between the halves, then undone in the model so the following steps stay
+    the plain plane."""
+    y = tip + depth
+    far = (
+        "The notch then cuts through the tucked point too, and the nose can't fold up."
     )
+    near = "It ties the two halves together at the front, so the nose can't fold up."
+    _optional_tuck(
+        m,
+        f"Optional strong nose: for a strong rubber band. Fold the nose back on the line "
+        f"({depth / 10:g} cm), crease hard and unfold. Open the halves a little and push "
+        f"the point in between them, so it turns back inside. "
+        + (far if depth >= STRONG_NOSE else near),
+        [((C - 5, y), (W + 5, y), (C + 3, tip + 3), None, "valley", "nose")],
+    )
+
+
+def _tail_fin(m, C, H, k):
+    """The optional tail fin: the back corner of the keel pushed up inside between
+    the halves (an inside reverse fold), its tip standing up between the wings. The
+    fold line runs from the keel ``TAIL_FIN`` mm before the tail to the back edge
+    just under the wing fold (``k`` mm from the keel)."""
+    a = min(14.0, k - 2)
+    _optional_tuck(
+        m,
+        "Optional tail fin: fold the back corner of the body up on the line, crease "
+        "hard and unfold. Open the halves a little and push the corner up inside "
+        "between them along the creases. Its tip sticks up between the wings at the "
+        "back, a little triangle that helps the plane fly straight.",
+        [((C, H - TAIL_FIN), (C + a, H), (C + 1, H - 1), None, "valley", "fin")],
+    )
+
+
+def _optional_tuck(m, text, folds):
+    """An optional fold tucked between the halves: shown in its own step, its line
+    printed on the sheet, then undone so the next steps show the plain plane."""
+    plain = m.snapshot()
+    m.step(text, folds)
+    tag = folds[0][5]
     for f in m.facets:
-        if "nose" in f.tags:
+        if tag in f.tags:
             f.z = -0.5 + f.z * 0.001  # tucked between the halves
     m.steps[-1]["after"] = m.snapshot()
     m.steps[-1]["sheet"] = True  # its line is printed, though the step is optional

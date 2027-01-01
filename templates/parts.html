@@ -10,15 +10,16 @@ the words on the fold sheets, and how to launch a plane with a rubber band.</p>
 </div>
 <h2>Parts of a plane</h2>
 <table class="words">
-<tr><th>Part</th><th>Czech</th><th>What it does</th></tr>
-{% for name, cz, what in parts %}<tr><td><b>{{ name }}</b></td><td>{{ cz }}</td><td>{{ what }}</td></tr>
+<tr><th>Part</th><th>What it does</th></tr>
+{% for name, what in parts %}<tr><td><b>{{ name }}</b></td><td>{{ what }}</td></tr>
 {% endfor %}</table>
 <h2>Words on the fold sheets</h2>
 <table class="words">
-<tr><th>Word</th><th>Czech</th><th>What it means</th></tr>
-{% for name, cz, what in folds %}<tr><td><b>{{ name }}</b></td><td>{{ cz }}</td><td>{{ what }}</td></tr>
+<tr><th>Word</th><th>What it means</th></tr>
+{% for name, what in folds %}<tr><td><b>{{ name }}</b></td><td>{{ what }}</td></tr>
 {% endfor %}</table>
 <h2>Make the rubber band notch</h2>
+<figure class="notch-pic">{{ notch_pic }}<figcaption>The notch up close, from the side</figcaption></figure>
 <ol class="how">{% for s in notch %}<li>{{ s }}</li>{% endfor %}</ol>
 <h2>A rubber band launcher</h2>
 <ol class="how">{% for s in launcher %}<li>{{ s }}</li>{% endfor %}</ol>

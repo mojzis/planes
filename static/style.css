@@ -54,6 +54,8 @@ iframe.yt { cursor: auto }
 .parts-pics figcaption { text-align: center; color: #495057; font-size: .9rem }
 table.words { border-collapse: collapse; width: 100%; max-width: 48rem; margin: .5rem 0 1rem }
 table.words th, table.words td { border-bottom: 1px solid #dee2e6; padding: .45rem .5rem; text-align: left; vertical-align: top }
-table.words td:nth-child(2) { color: #495057; white-space: nowrap }
+.notch-pic { margin: .5rem 0 1rem; max-width: 40rem; border: 1px solid #dee2e6; border-radius: 10px; padding: .5rem }
+.notch-pic svg { width: 100%; height: auto; display: block }
+.notch-pic figcaption { text-align: center; color: #495057; font-size: .9rem }
 ol.how { max-width: 44rem; line-height: 1.5; padding-left: 1.4rem }
 ol.how li { margin-bottom: .4rem }
