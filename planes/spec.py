@@ -127,7 +127,8 @@ class Spec:
     sheet_turn: float = 0  # degrees the line sheet turns the model (a diamond: 45)
     targets: bool = False  # landing bands on the line sheet (where an edge lands)
     notch: str | None = None  # text of a rubber band notch step; dots on the sheet
-    sheet_label: str | None = None  # short name in the sheet's corner ("LAB A")
+    sheet_label: str | None = None  # short name on the sheet ("SWIFT" or "LAB A")
+    sheet_tag: str | None = None  # smaller text beside the label ("LAB A")
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,7 @@ class SeriesPlane:
     changed: str
     guess: str
     model: Model
+    nick: str = ""  # a short nice name printed big on the line sheet ("SWIFT")
     open_text: str = "Open the wings flat."
     dihedral: float | None = None
     flaps: Flaps | None = None
@@ -222,7 +224,8 @@ class Series:
                 series=self.slug,
                 targets=self.targets,
                 notch=self.notch,
-                sheet_label=f"{self.short or self.title} {p.letter}",
+                sheet_label=p.nick or f"{self.short or self.title} {p.letter}",
+                sheet_tag=f"{self.short or self.title} {p.letter}" if p.nick else None,
             )
             for p in self.planes
         ]

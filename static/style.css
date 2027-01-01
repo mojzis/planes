@@ -48,3 +48,12 @@ footer { max-width: 68rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; color: #8
 .yt:hover .play, .yt:focus-visible .play { transform: scale(1.1) }
 iframe.yt { cursor: auto }
 .yt + .note { margin-top: .4rem }
+.parts-pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin: 1rem 0 }
+.parts-pics figure { margin: 0; border: 1px solid #dee2e6; border-radius: 10px; padding: .5rem }
+.parts-pics svg { width: 100%; height: auto; display: block }
+.parts-pics figcaption { text-align: center; color: #495057; font-size: .9rem }
+table.words { border-collapse: collapse; width: 100%; max-width: 48rem; margin: .5rem 0 1rem }
+table.words th, table.words td { border-bottom: 1px solid #dee2e6; padding: .45rem .5rem; text-align: left; vertical-align: top }
+table.words td:nth-child(2) { color: #495057; white-space: nowrap }
+ol.how { max-width: 44rem; line-height: 1.5; padding-left: 1.4rem }
+ol.how li { margin-bottom: .4rem }

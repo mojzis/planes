@@ -46,6 +46,7 @@ LAB = [
     "lab-c-small-wings",
     "lab-d-heavy-nose",
     "lab-e-big-wing-arrow",
+    "lab-f-giant-wings",
 ]
 GLIDER = [
     "glider-a-base",
@@ -73,11 +74,15 @@ def test_line_sheet_has_creases_and_a_footer(slug):
 
 
 @pytest.mark.parametrize(
-    ("slug", "label"), [("lab-a-base", "LAB A"), ("glider-c-big-flaps", "GLIDER LAB C")]
+    ("slug", "label"),
+    [
+        ("lab-a-base", 'SWIFT<tspan font-size="3.4" dx="2" font-weight="700">LAB A<'),
+        ("glider-c-big-flaps", ">GLIDER LAB C</text>"),
+    ],
 )
 def test_series_line_sheets_only_name_the_plane(slug, label):
     sheet = plane(slug).line_sheet
-    assert f">{label}</text>" in sheet
+    assert label in sheet
     assert "fold with this side up" not in sheet
 
 
@@ -94,7 +99,7 @@ def test_line_sheet_numbers_never_cover_each_other(slug):
 def test_lab_sheets_show_where_the_edges_land(slug):
     sheet = plane(slug).line_sheet
     assert sheet.count(f'stroke="{TARGET}" stroke-width="0.3"') >= 2
-    assert sheet.count('r="2.2" fill="#212529"') == 2  # the notch, one dot a side
+    assert sheet.count('r="3" fill="#212529"') == 2  # the notch, one dot a side
 
 
 def test_corner_folds_land_the_side_edge_across_the_sheet():
@@ -109,15 +114,15 @@ def test_corner_folds_land_the_side_edge_across_the_sheet():
 
 def test_the_notch_is_under_fold_2s_number_on_lab_a():
     sheet = plane("lab-a-base").line_sheet
-    dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="2.2"', sheet)
+    dots = re.findall(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="3"', sheet)
     left = min((float(x), float(y)) for x, y in dots)
     assert abs(left[0] + left[1] - 105) < 6  # on the line of fold 2: x + y = 10.5 cm
 
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     panels = [x for p in series_planes(lab()) for x in p.panels]
-    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 5
-    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 5
+    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 6
+    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 6
     assert "tip</text>" in plane("lab-a-base").line_sheet
     heavy = plane("lab-d-heavy-nose").line_sheet  # tips under a flap: solid line
     assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 2
@@ -205,8 +210,8 @@ def test_series_planes_get_the_series_box_and_badges():
     assert a.series == "lab"
     assert a.badges[0] == "Plane A"
     assert "What changed:" in (a.box or "")
-    assert "Write <b>A</b>" in a.panels[5].text
-    assert "1.6 cm" in a.panels[4].text
+    assert "Write <b>A</b>" in a.panels[6].text
+    assert "1.6 cm" in a.panels[5].text
 
 
 def test_stabilizers_get_their_own_step_or_join_the_open_step():
@@ -231,15 +236,15 @@ def test_series_document_has_intro_every_plane_and_score_card():
 
 def test_just_the_planes_is_only_the_line_sheets():
     doc = series_sheets_document(lab())
-    assert doc.count('class="page lines"') == 5
-    assert doc.count('class="page') == 5
+    assert doc.count('class="page lines"') == 6
+    assert doc.count('class="page') == 6
     assert lab().sheets_pdf == "lab/arrow-lab-line-sheets.pdf"
 
 
 def test_score_card_lists_each_plane():
     card = score_card_page(lab())
-    assert "1. The five planes" in card
-    for letter in "ABCDE":
+    assert "1. The six planes" in card
+    for letter in "ABCDEF":
         assert f"<b>{letter}</b>" in card
 
 
@@ -276,3 +281,27 @@ def test_glider_lab_open_step_says_how_the_wings_sit():
     open_steps = {s: p.panels[6].text for s, p in glider_lab().items()}
     assert "lift them into a V" in open_steps["glider-d-v-wings"]
     assert all("<b>Stabilizers:</b>" in t for t in open_steps.values())
+
+
+def test_lab_stabilizers_get_a_landing_line_twice_their_size_in():
+    sheet = plane("lab-a-base").line_sheet
+    xs = {
+        round(float(x))
+        for x in re.findall(
+            r'<line x1="([\d.]+)" y1="[\d.]+" x2="\1"[^>]*stroke="#212529"', sheet
+        )
+    }
+    assert {30, 180} <= xs  # the tip folded flat lands 2 x 1.5 cm in
+
+
+def test_darts_get_an_optional_strong_nose_printed_on_the_sheet():
+    a = plane("lab-a-base")
+    nose = [p for p in a.panels if "<b>Strong nose:</b>" in p.text]
+    assert len(nose) == 1 and nose[0].optional
+    assert ">5</text>" in a.line_sheet  # its number is on the sheet
+    assert not any("Strong nose" in p.text for p in plane("lab-d-heavy-nose").panels)
+
+
+def test_b_folds_its_wings_at_1_2_cm_and_f_at_0_8_cm():
+    assert "down 1.2 cm" in plane("lab-b-big-wings").panels[5].text
+    assert "down 0.8 cm" in plane("lab-f-giant-wings").panels[5].text

@@ -67,7 +67,7 @@ h3 { font-size: 12pt; margin: 4mm 0 2mm }
 TARGET_KEY = (
     f'<span><svg width="36" height="10"><line x1="2" y1="5" x2="26" y2="5" '
     f'stroke="{TARGET}" stroke-width="1"/><circle cx="31" cy="5" r="4" fill="#fff" '
-    f'stroke="{TARGET}"/></svg> line the edge up here when you fold that number</span>'
+    f'stroke="{TARGET}"/></svg> line the edge up here when you fold that number (or a stabilizer)</span>'
 )
 NOTCH_KEY = (
     '<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#212529"/>'
@@ -231,8 +231,16 @@ def line_el(a, b, kind: str, sw: float = 0.55) -> str:
         "cut": 'stroke="#212529"',
         "bend": f'stroke="{GREEN}" stroke-dasharray="0.6,1.6" stroke-linecap="round"',
         "through": f'stroke="{GREEN}"',  # a bend under a flap: solid, to show through
+        "land": f'stroke="{TARGET}"',  # where a folded-over edge lands
+        "land-through": f'stroke="{TARGET}"',  # the same under a flap
     }[kind]
-    w = sw * {"cut": 1.5, "bend": 1.5, "through": 2.2}.get(kind, 1)
+    w = sw * {
+        "cut": 1.5,
+        "bend": 1.5,
+        "through": 2.2,
+        "land": 0.55,
+        "land-through": 1.4,
+    }.get(kind, 1)
     return (
         f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" '
         f'{st} stroke-width="{w:.2f}"/>'
@@ -284,7 +292,14 @@ def target_el(a, b) -> str:
     )
 
 
-def _wing_label(label, at, taken, marks, extra) -> str:
+def _label_text(label, tag) -> str:
+    """The label's text, with ``tag`` in small letters after it."""
+    if not tag:
+        return label
+    return f'{label}<tspan font-size="3.4" dx="2" font-weight="700">{tag}</tspan>'
+
+
+def _wing_label(label, at, taken, marks, extra, tag=None) -> str:
     """The plane's name at ``at``, moved up the wing until clear of numbers, landing
     marks and cuts."""
     lx, ly = at
@@ -293,14 +308,15 @@ def _wing_label(label, at, taken, marks, extra) -> str:
         + [LineString([a, b]) for _n, a, b, _spot in marks]
         + [LineString([a, b]) for _n, _k, a, b, _lab in extra]
     )
-    half = 2.2 * len(label)  # mm: the text is about 4 mm a letter, plus a gap
+    half = 2.2 * len(label) + 1.2 * len(tag or "")  # mm: about 4 mm a big letter
     while clutter.intersects(
         Polygon.from_bounds(lx - half, ly - 6, lx + half, ly + 2.5)
     ):
         ly -= 6
     return (
         f'<text x="{lx:.1f}" y="{ly:.1f}" font-size="6" font-weight="900" '
-        f'fill="#868e96" text-anchor="middle" font-family="Inter">{label}</text>'
+        f'fill="#868e96" text-anchor="middle" font-family="Inter">'
+        f"{_label_text(label, tag)}</text>"
     )
 
 
@@ -317,6 +333,7 @@ def line_sheet_svg(
     dots=(),
     label=None,
     label_at=None,
+    tag=None,
 ) -> str:
     """A4 line sheet as SVG; landscape models are rotated to fill the portrait page.
 
@@ -324,7 +341,8 @@ def line_sheet_svg(
     A4, turned by ``turn`` degrees and centred on the page, to cut out. ``targets``
     (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are black
     marks (the rubber band notch). ``label`` replaces the long footer with a short
-    name (``LAB A``), at ``label_at`` (sheet coordinates: on a wing) or at the bottom.
+    name (``SWIFT``, with ``tag`` such as ``LAB A`` small beside it), at ``label_at``
+    (sheet coordinates: on a wing) or at the bottom.
     """
     els, best, taken = [], {}, list(dots)  # numbers keep clear of the dots too
     marks = [(n, *landing_mark(a, b, w / 2)) for n, a, b in targets]
@@ -346,10 +364,10 @@ def line_sheet_svg(
     for n, _a, _b, (x, y) in marks:
         els.append(_badge(x, y, n, TARGET, hollow=True))
     els += [
-        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.2" fill="#212529"/>' for x, y in dots
+        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#212529"/>' for x, y in dots
     ]
     if label and label_at:
-        els.append(_wing_label(label, label_at, taken, marks, extra))
+        els.append(_wing_label(label, label_at, taken, marks, extra, tag))
     body = "".join(els)
     if outline is not None:
         edge = "".join(
@@ -372,7 +390,7 @@ def line_sheet_svg(
         foot = (
             '<text x="105" y="290" font-size="6" font-weight="900" fill="#868e96" '
             'text-anchor="middle" stroke="#fff" stroke-width="1.6" '
-            f'paint-order="stroke" font-family="Inter">{label}</text>'
+            f'paint-order="stroke" font-family="Inter">{_label_text(label, tag)}</text>'
         )
     else:
         foot = (

@@ -8,6 +8,7 @@
 <a class="dl" href="{{ url(series.score_pdf) }}"><b>Score card</b> PDF<small>one page to write the results on</small></a>
 </div>
 <div class="tips">{{ howto }}</div>
+<p><a href="{{ url('parts/') }}">Parts of a plane, the rubber band notch and a launcher →</a></p>
 <div class="cards">
 {% for c in series_cards %}
 <a class="card" href="{{ url(c.url) }}">

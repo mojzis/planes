@@ -245,8 +245,16 @@ def arrow_blunt():
     return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
 
 
-def dart(k=16):
-    """Plain dart: the base plane of the Arrow lab; k is the wing fold in mm."""
+STRONG_NOSE = 50  # mm the dart's nose is turned back inside: past the notch
+
+
+def dart(k=16, strong_nose=False):
+    """Plain dart: the base plane of the Arrow lab; k is the wing fold in mm.
+
+    ``strong_nose`` adds an optional step: the nose point turned back inside between
+    the halves (a reverse fold), so the rubber band notch 7.5 cm back cuts through
+    the tucked point too. The line is printed on the sheet; the later steps show the
+    plane without it."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -269,8 +277,30 @@ def dart(k=16):
         "Fold in half along the middle, the folds outside (fold the left half behind).",
         [((C, -5), (C, H + 5), (60, 280), None, "mountain")],
     )
+    if strong_nose:
+        _strong_nose(m, C, W)
     _arrow_finish(m, C, H, near, far, k)
     return dict(m=m, hinge=C + k, near=near, far=far, w=W, h=H, tab=None)
+
+
+def _strong_nose(m, C, W):
+    """The optional tucked nose of a dart: folded, tucked between the halves, then
+    undone in the model so the following steps stay the plain plane."""
+    plain = m.snapshot()
+    y = STRONG_NOSE
+    m.step(
+        "Optional strong nose: for a strong rubber band. Fold the nose back on the line (5 cm), "
+        "crease hard and unfold. Open the halves a little and push the point in "
+        "between them, so it turns back inside. The notch then cuts through the "
+        "tucked point too, and the nose can't fold up.",
+        [((C - 5, y), (W + 5, y), (C + 3, 8), None, "valley", "nose")],
+    )
+    for f in m.facets:
+        if "nose" in f.tags:
+            f.z = -0.5 + f.z * 0.001  # tucked between the halves
+    m.steps[-1]["after"] = m.snapshot()
+    m.steps[-1]["sheet"] = True  # its line is printed, though the step is optional
+    m.facets = plain
 
 
 def diamond(side):

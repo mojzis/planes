@@ -66,7 +66,9 @@ def view(surfs, yaw=-18, pitch=52, w=300, h=190, **kw) -> str:
 
 
 def _text(step, paper: Paper) -> str:
-    txt = html.escape(step["text"]).replace("Optional beak:", "<b>Beak:</b>")
+    txt = html.escape(step["text"])
+    for name in ("beak", "strong nose"):
+        txt = txt.replace(f"Optional {name}:", f"<b>{name.capitalize()}:</b>")
     return f"Start with {paper.name}. {txt}" if step["n"] == 1 else txt
 
 
@@ -75,12 +77,14 @@ def _optional(step) -> bool:
 
 
 def _mirror_last(creases, model, w):
-    """The last fold is done on both halves; the line sheet shows both."""
-    c, wn = w / 2, len(model.steps)
+    """The last fold (and a tucked nose) is done on both halves; the line sheet
+    shows both."""
+    c = w / 2
+    both = {len(model.steps)} | {s["n"] for s in model.steps if s.get("sheet")}
     return creases + [
         (n, k, (2 * c - a[0], a[1]), (2 * c - b[0], b[1]))
         for n, k, a, b in creases
-        if n == wn
+        if n in both
     ]
 
 
@@ -219,6 +223,7 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
         for a, b, _, _ in parts:
             extra.append((0, kind, a, b, "tip"))
             extra.append((0, kind, (w - a[0], a[1]), (w - b[0], b[1]), "tip"))
+        extra += _stab_landing(d, st, x - s.size, parts, kind == "through")
     elif s and s.sheet_from is not None:
         for sg in (-1, 1):
             x = hg + sg * (w - hg - s.size)
@@ -227,6 +232,22 @@ def _marks(spec: Spec, d: dict[str, Any]) -> tuple[str, list]:
             (0, "bend", (x, s.sheet_from), (x, h), "tip") for x in (w - s.size, s.size)
         )
     return overlay, extra
+
+
+def _stab_landing(d: dict[str, Any], st, xl: float, parts, through: bool) -> list:
+    """Where the wing tip's edge lands if the stabilizer is folded flat over its bend
+    line (``xl`` in folded coordinates), along the same stretch as the bend line:
+    fold it flat onto this line, then stand it up."""
+    if not parts:
+        return []
+    ys = [p[1] for *_, ca, cb in parts for p in (ca, cb)]
+    seg = [(xl, min(ys)), (xl, max(ys))]
+    kind = "land-through" if through else "land"
+    w, out = d["w"], []
+    for a, b, _, _ in _near_top(d, st, seg, back_too=through):
+        out.append((0, kind, a, b, None))
+        out.append((0, kind, (w - a[0], a[1]), (w - b[0], b[1]), None))
+    return out
 
 
 def _wing_finish(spec: Spec, d: dict[str, Any]) -> tuple[list[Panel], str, list]:
@@ -310,7 +331,7 @@ def build(spec: Spec) -> Plane:
     if spec.notch and "hinge" in d:
         sx, sy = notch_spot(d, m.steps[-1]["before"])[0]
         dots = [(sx, sy), (w - sx, sy)]
-    skip = {s["n"] for s in m.steps if _optional(s)}
+    skip = {s["n"] for s in m.steps if _optional(s) and not s.get("sheet")}
     creases = [cr for cr in creases if cr[0] not in skip]
     return Plane(
         slug=spec.slug,
@@ -331,6 +352,7 @@ def build(spec: Spec) -> Plane:
             targets=landing_targets(m) if spec.targets else (),
             dots=dots,
             label=spec.sheet_label,
+            tag=spec.sheet_tag,
             label_at=wing_spot(d, m.steps[-1]["before"]) if "hinge" in d else None,
         ),
         width=w,
