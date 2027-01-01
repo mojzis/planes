@@ -48,6 +48,7 @@ LAB = [
     "lab-e-big-wing-arrow",
     "lab-f-giant-wings",
     "lab-g-locked-nose",
+    "lab-h-locked-dart",
 ]
 GLIDER = [
     "glider-a-base",
@@ -122,8 +123,8 @@ def test_the_notch_is_under_fold_2s_number_on_lab_a():
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     panels = [x for p in series_planes(lab()) for x in p.panels]
-    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 7
-    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 7
+    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 8
+    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 8
     assert "tip</text>" in plane("lab-a-base").line_sheet
     heavy = plane("lab-d-heavy-nose").line_sheet  # under a flap: solid lines
     # 2 stabilizer lines and 2 steering flap bends, printed inside the flaps
@@ -243,14 +244,14 @@ def test_series_document_has_intro_every_plane_and_score_card():
 
 def test_just_the_planes_is_only_the_line_sheets():
     doc = series_sheets_document(lab())
-    assert doc.count('class="page lines"') == 7
-    assert doc.count('class="page') == 7
+    assert doc.count('class="page lines"') == 8
+    assert doc.count('class="page') == 8
     assert lab().sheets_pdf == "lab/arrow-lab-line-sheets.pdf"
 
 
 def test_score_card_lists_each_plane():
     card = score_card_page(lab())
-    assert "1. The seven planes" in card
+    assert "1. The eight planes" in card
     for letter in "ABCDEFG":
         assert f"<b>{letter}</b>" in card
 
@@ -335,6 +336,13 @@ def _wing_text(slug):
 def test_b_folds_its_wings_at_1_2_cm_and_f_at_0_8_cm():
     assert "down 1.2 cm" in _wing_text("lab-b-big-wings")
     assert "down 0.8 cm" in _wing_text("lab-f-giant-wings")
+
+
+def test_lab_h_locks_b_with_its_point_folded_over_the_flaps():
+    texts = [x.text for x in plane("lab-h-locked-dart").panels]
+    assert any("point down 2.5 cm, over the edges" in t for t in texts)
+    assert not any("Strong nose" in t for t in texts)  # the lock takes its place
+    assert "down 1.2 cm" in _wing_text("lab-h-locked-dart")  # B's wings
 
 
 def test_lab_g_locks_the_peeking_point_over_the_corners():
