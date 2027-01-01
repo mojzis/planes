@@ -55,7 +55,7 @@ is folded up over them. D's last fold, the fold in half and the wings stay as th
 | Length | 19.2 cm | 17.7 cm |
 | Middle layers at the nose | 12 | 8, then 11 |
 | Layers at the notch | 16 | 22 |
-| Lock | none | flap 10–11.5 cm behind the nose, behind the notch |
+| Lock | none | flap 9–10.5 cm behind the nose, behind the notch |
 | Centre of mass behind tip | 93 mm | 90 mm |
 
 ![D today and D with lock](img/lab-d-lock.png)
