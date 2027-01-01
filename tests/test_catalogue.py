@@ -47,6 +47,7 @@ LAB = [
     "lab-d-heavy-nose",
     "lab-e-big-wing-arrow",
     "lab-f-giant-wings",
+    "lab-g-locked-nose",
 ]
 GLIDER = [
     "glider-a-base",
@@ -121,8 +122,8 @@ def test_the_notch_is_under_fold_2s_number_on_lab_a():
 
 def test_lab_planes_get_stabilizers_and_an_optional_notch_step():
     panels = [x for p in series_planes(lab()) for x in p.panels]
-    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 6
-    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 6
+    assert sum("<b>Stabilizers:</b>" in x.text for x in panels) == 7
+    assert [x.optional for x in panels if "notch:" in x.text] == [True] * 7
     assert "tip</text>" in plane("lab-a-base").line_sheet
     heavy = plane("lab-d-heavy-nose").line_sheet  # tips under a flap: solid line
     assert heavy.count(f'stroke="{GREEN}" stroke-width="1.21"') == 2
@@ -236,15 +237,15 @@ def test_series_document_has_intro_every_plane_and_score_card():
 
 def test_just_the_planes_is_only_the_line_sheets():
     doc = series_sheets_document(lab())
-    assert doc.count('class="page lines"') == 6
-    assert doc.count('class="page') == 6
+    assert doc.count('class="page lines"') == 7
+    assert doc.count('class="page') == 7
     assert lab().sheets_pdf == "lab/arrow-lab-line-sheets.pdf"
 
 
 def test_score_card_lists_each_plane():
     card = score_card_page(lab())
-    assert "1. The six planes" in card
-    for letter in "ABCDEF":
+    assert "1. The seven planes" in card
+    for letter in "ABCDEFG":
         assert f"<b>{letter}</b>" in card
 
 
@@ -305,3 +306,11 @@ def test_darts_get_an_optional_strong_nose_printed_on_the_sheet():
 def test_b_folds_its_wings_at_1_2_cm_and_f_at_0_8_cm():
     assert "down 1.2 cm" in plane("lab-b-big-wings").panels[5].text
     assert "down 0.8 cm" in plane("lab-f-giant-wings").panels[5].text
+
+
+def test_lab_g_locks_the_peeking_point_over_the_corners():
+    texts = [x.text for x in plane("lab-g-locked-nose").panels]
+    assert any("1.5 cm below" in t for t in texts)
+    assert any("point up over the corners" in t for t in texts)
+    d = plane("lab-d-heavy-nose").panels
+    assert len(texts) == len(d) + 1  # one more step: the lock
