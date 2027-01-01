@@ -20,6 +20,13 @@ page in English only, with the tail fin, the steering flaps and a notch close-up
 - **Strong nose on every lab plane.** D, E and G tuck only 2 cm (their nose is already
   20+ layers thick; the point ties the halves together, it doesn't reach the notch).
   A, B, C and F keep the 5 cm tuck through the notch.
+- **Strong nose is recommended** (changed 2027-01-01, same day): the user sees it as
+  what keeps the nose whole when the plane hits things; the rubber band is the second
+  reason. The step says "recommended" (its tag too) and stays skippable, to compare
+  with and without. Fold model: the balance point moves back 2.2 mm on A, B, C, F
+  (5 cm tuck) and 0.3 to 0.4 mm on D, E, G, against 40 to 60 mm between the balance
+  point and the middle of the wing area; the wing loses at most 4 cm². So it should
+  barely change how the plane flies (not test-flown).
 - **Tail fin** (optional, every lab plane): the back corner of the body pushed up
   inside, on a line from the keel 4 cm before the tail to the back edge just under the
   wing fold. Its tip sticks up between the wings. Its step shows the opened plane from

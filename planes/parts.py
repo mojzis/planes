@@ -205,8 +205,10 @@ PARTS = (
     ),
     (
         "Strong nose",
-        "The nose point turned back inside between the two halves. It holds them "
-        "together, so a strong rubber band can't fold the nose up.",
+        "The nose point turned back inside between the two halves. Recommended: "
+        "the nose survives crashes into walls and floors instead of crumpling, and "
+        "a strong rubber band can't fold it up. It hardly changes how the plane "
+        "flies: the balance point moves back only 2 mm or less.",
     ),
     (
         "Wings",
@@ -289,9 +291,9 @@ NOTCH_STEPS = (
     "stops the slot tearing.",
     "With a grown-up, cut a 5 mm slot up into the body at the dot, slanting towards "
     "the nose. The band sits at the top of the slot and slips out when it goes slack.",
-    "Pulling hard, and the nose folds up? Fold the <b>strong nose</b> (an optional "
-    "step on every lab plane): the point tucks inside and holds the halves together. "
-    "On A, B, C and F the slot cuts through it too.",
+    "Pulling hard, and the nose folds up? Fold the <b>strong nose</b> (recommended "
+    "on every lab plane, it also survives crashes): the point tucks inside and holds "
+    "the halves together. On A, B, C and F the slot cuts through it too.",
 )
 
 LAUNCHER_STEPS = (

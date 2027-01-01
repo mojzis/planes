@@ -305,6 +305,7 @@ def test_darts_get_an_optional_strong_nose_printed_on_the_sheet():
     a = plane("lab-a-base")
     nose = [p for p in a.panels if "<b>Strong nose:</b>" in p.text]
     assert len(nose) == 1 and nose[0].optional
+    assert "</b> recommended. It keeps the nose from crumpling" in nose[0].text
     assert ">5</text>" in a.line_sheet  # its number is on the sheet
     heavy = [p for p in plane("lab-g-locked-nose").panels if "Strong nose" in p.text]
     assert len(heavy) == 1 and "(2 cm)" in heavy[0].text  # a thick nose: tucked less
