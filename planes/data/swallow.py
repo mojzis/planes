@@ -41,7 +41,7 @@ def swallow():
     )
     tip, end = (C, H - NOTCH_TIP), (C + NOTCH_WIDTH, H)
     m.cut(
-        f"With a grown-up, cut a V out of the back through all layers: from the "
+        f"Cut a V out of the back through all layers: from the "
         f"middle fold {NOTCH_TIP / 10:g} cm from the back, to the back edge "
         f"{NOTCH_WIDTH / 10:g} cm from the fold. That's the forked tail.",
         [

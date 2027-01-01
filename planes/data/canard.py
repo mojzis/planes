@@ -49,7 +49,7 @@ def canard():
     )
     a, b = _far(D, A), _far(D, B)
     m.cut(
-        "With a grown-up, cut a notch out of the side, through all the layers. "
+        "Cut a notch out of the side, through all the layers. "
         "First cut: from the slanted edge 1 cm behind the nose to a point 10 cm "
         "behind the nose and 2.6 cm from the middle fold. Second cut: from that "
         "point to the side edge, 10 cm from the back. Little front wings in front of "

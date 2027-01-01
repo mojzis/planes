@@ -48,7 +48,7 @@ LAB = [
     "lab-e-big-wing-arrow",
     "lab-f-giant-wings",
     "lab-g-locked-nose",
-    "lab-h-locked-dart",
+    "lab-h-locked-wide",
 ]
 GLIDER = [
     "glider-a-base",
@@ -228,11 +228,14 @@ def test_series_planes_get_the_series_box_and_badges():
     assert "What changed:" in (a.box or "")
 
 
-def test_series_planes_say_to_write_their_letter_after_the_wing_fold():
-    texts = [p.text for p in plane("lab-a-base").panels]
+def test_series_planes_print_their_name_so_nothing_is_written_by_hand():
+    a = plane("lab-a-base")
+    texts = [p.text for p in a.panels]
     wings = next(i for i, t in enumerate(texts) if t.startswith("Fold the wings"))
     assert "1.6 cm" in texts[wings]
-    assert "Write <b>A</b>" in texts[wings + 1]
+    assert texts[wings + 1].startswith("Open the wings")
+    assert not any("Write <b>" in t for t in texts)
+    assert "SWIFT" in a.line_sheet
 
 
 def test_stabilizers_get_their_own_step_or_join_the_open_step():
@@ -351,11 +354,12 @@ def test_b_folds_its_wings_at_1_2_cm_and_f_at_0_8_cm():
     assert "down 0.8 cm" in _wing_text("lab-f-giant-wings")
 
 
-def test_lab_h_locks_b_with_its_point_folded_over_the_flaps():
-    texts = [x.text for x in plane("lab-h-locked-dart").panels]
-    assert any("point down 2.5 cm, over the edges" in t for t in texts)
-    assert not any("Strong nose" in t for t in texts)  # the lock takes its place
-    assert "down 1.2 cm" in _wing_text("lab-h-locked-dart")  # B's wings
+def test_lab_h_has_gs_lock_and_bs_wings():
+    texts = [x.text for x in plane("lab-h-locked-wide").panels]
+    assert any("point up over the corners" in t for t in texts)  # G's lock
+    assert not any("slanted edges to the middle line once more" in t for t in texts)
+    assert not any("Strong nose" in t for t in texts)  # a 90° nose: no room to tuck
+    assert "down 1.2 cm" in _wing_text("lab-h-locked-wide")  # B's wings
 
 
 def test_lab_g_locks_the_peeking_point_over_the_corners():

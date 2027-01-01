@@ -11,12 +11,21 @@ def halves(C):
     return near, far
 
 
-def arrow(beak=True, big_wings=False, lock=0, strong_nose=False, tail_fin=False):
+def arrow(
+    beak=True,
+    big_wings=False,
+    lock=0,
+    strong_nose=False,
+    tail_fin=False,
+    k=16,
+    wide=False,
+):
     """The heavy-nose Arrow. ``strong_nose`` and ``tail_fin``: optional lab steps, as on
     ``dart`` (the nose tucked only ``ARROW_NOSE`` mm: it is already thick). ``big_wings``: the last slanted fold runs from the nose
     point to the bottom corner instead of to the middle line (Lab E). ``lock``: the
     top triangle goes down this many mm lower, so the point peeks out below the
-    corners and is folded up over them as a lock flap (Lab G)."""
+    corners and is folded up over them as a lock flap (Lab G). ``wide``: no last slanted
+    fold, so the wings stay as wide as a dart's (Lab H); ``k``: the wing fold in mm."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -64,7 +73,7 @@ def arrow(beak=True, big_wings=False, lock=0, strong_nose=False, tail_fin=False)
             "Fold the slanted edges in once more, on a line from the nose point to the bottom corner. The wings stay big.",
             [((C, C), (0, H), (2, 2 * C + 2)), ((C, C), (W, H), (W - 2, 2 * C + 2))],
         )
-    else:
+    elif not wide:
         xb = C - (H - Y) * T225
         m.step(
             "Fold the slanted edges to the middle line once more. Now the nose is thick and heavy: that's the trick for distance.",
@@ -74,7 +83,6 @@ def arrow(beak=True, big_wings=False, lock=0, strong_nose=False, tail_fin=False)
         "Fold in half along the middle, all the folds outside (fold the left half behind).",
         [((C, -5), (C, H + 5), (60, 280), None, "mountain")],
     )
-    k = 16
     if not beak:
         if strong_nose:
             _strong_nose(m, C, W, Y, ARROW_NOSE)
@@ -281,13 +289,8 @@ ARROW_NOSE = 20  # the same on the heavy-nose Arrow planes: their nose is alread
 TAIL_FIN = 40  # mm along the keel where the tail fin's fold line starts
 
 
-def dart(k=16, strong_nose=False, tail_fin=False, lock=0):
+def dart(k=16, strong_nose=False, tail_fin=False):
     """Plain dart: the base plane of the Arrow lab; k is the wing fold in mm.
-
-    ``lock``: after the second folds the point is folded down this many mm, in front,
-    over the edges that meet in the middle. Folding in half wraps it round the keel,
-    so it holds those flaps shut (the dart's lock flap, Lab H). Keep it under
-    ``k / tan 22.5`` so the wing fold doesn't cut through it.
 
     ``strong_nose`` adds an optional step: the nose point turned back inside between
     the halves (a reverse fold), so the rubber band notch 7.5 cm back cuts through
@@ -312,20 +315,12 @@ def dart(k=16, strong_nose=False, tail_fin=False, lock=0):
         "Fold the slanted edges to the middle line again.",
         [((C, 0), (0, y), (3, 150)), ((C, 0), (W, y), (W - 3, 150))],
     )
-    if lock:
-        m.step(
-            f"Fold the point down {lock / 10:g} cm, over the edges that meet in the "
-            "middle. This lock holds them shut in flight.",
-            [((-5, lock), (W + 5, lock), (C, 3))],
-        )
     m.step(
-        "Fold in half along the middle, the "
-        + ("lock" if lock else "folds")
-        + " outside (fold the left half behind).",
+        "Fold in half along the middle, the folds outside (fold the left half behind).",
         [((C, -5), (C, H + 5), (60, 280), None, "mountain")],
     )
     if strong_nose:
-        _strong_nose(m, C, W, lock, STRONG_NOSE)
+        _strong_nose(m, C, W, 0, STRONG_NOSE)
     if tail_fin:
         _tail_fin(m, C, H, k)
     _arrow_finish(m, C, H, near, far, k)
