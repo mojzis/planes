@@ -6,15 +6,15 @@ SERIES = Series(
     file="arrow-lab",
     order=10,
     title="ARROW LAB",
-    intro="Five paper planes that are almost the same. Each one changes "
+    intro="Six paper planes that are almost the same. Each one changes "
     "<b>one thing</b>, so you can find out what makes a plane fly far.",
-    description="Five almost identical paper planes, each changing one thing: find "
+    description="Six almost identical paper planes, each changing one thing: find "
     "out what makes a plane fly far.",
     teaser_title="Be a plane scientist",
-    teaser="Five almost identical planes, each changing one thing: wing size, nose "
+    teaser="Six almost identical planes, each changing one thing: wing size, nose "
     "weight. Guess, fly, compare, with a score card to fill in.",
     howto="<b>How to be a plane scientist</b><ol>"
-    "<li>Fold plane A first, then B, C, D and E. Write the letter on each.</li>"
+    "<li>Fold plane A first, then the others. Write the letter on each.</li>"
     "<li>Before you throw, <b>guess</b>: which will fly farthest? Write it down.</li>"
     "<li>Throw each plane 3 times from the same spot, the same way. Count your steps "
     "to where it lands.</li>"
@@ -34,15 +34,17 @@ SERIES = Series(
     targets=True,
     stabilizers=Stabilizers(
         size=15,
-        text="<b>Stabilizers:</b> bend the outer 1.5 cm at the back of each wing "
-        "straight up, on the green line. Both the same! They stop the plane "
-        "swerving and spinning when it flies fast.",
+        text="<b>Stabilizers:</b> fold the outer 1.5 cm at the back of each wing "
+        "on the green line, so the edge lands on the thin black line. Crease, then "
+        "stand it straight up. Both the same! They stop the plane swerving and "
+        "spinning when it flies fast.",
         sheet_from="auto",
     ),
     notch="<b>Rubber band notch:</b> find the black dot near the bottom of the "
     "body, 7.5 cm behind the nose (it shows through the paper). "
     "With a grown-up, cut a 5 mm slot up into the body there (red), slanting "
-    "towards the nose. Put tape over the spot first so it doesn't tear.",
+    "towards the nose. Put tape over the spot first so it doesn't tear. Can't see "
+    "the dot? Hold the plane up against a window.",
     experiments=(
         "Paper clip on the nose",
         "No stabilizers: wing tips flat",
@@ -59,17 +61,19 @@ SERIES = Series(
             sub="The plane we compare everything with. Fold it first.",
             changed="Nothing: this is the base. Wings folded 1.6 cm from the middle.",
             guess="How many steps far will it fly? Write your guess on the score card.",
-            model=lambda: dart(16),
+            nick="SWIFT",
+            model=lambda: dart(16, strong_nose=True),
         ),
         SeriesPlane(
             slug="lab-b-big-wings",
             letter="B",
             title="BIG WINGS",
-            sub="Same as the base dart, but the wings are folded only 0.8 cm from the "
+            sub="Same as the base dart, but the wings are folded only 1.2 cm from the "
             "middle.",
             changed="Bigger wings, smaller body.",
             guess="Will big wings fly farther, or float longer, or wobble more?",
-            model=lambda: dart(8),
+            nick="GULL",
+            model=lambda: dart(12, strong_nose=True),
         ),
         SeriesPlane(
             slug="lab-c-small-wings",
@@ -78,7 +82,8 @@ SERIES = Series(
             sub="Same as the base dart, but the wings are folded 3 cm from the middle.",
             changed="Smaller wings, deeper body.",
             guess="Will small wings go faster? Farther? Will it dive?",
-            model=lambda: dart(30),
+            nick="FALCON",
+            model=lambda: dart(30, strong_nose=True),
         ),
         SeriesPlane(
             slug="lab-d-heavy-nose",
@@ -89,6 +94,7 @@ SERIES = Series(
             changed="Lots more paper in the nose (the wing shape changes a little "
             "too).",
             guess="Does a heavy nose fly farther, or does it dive?",
+            nick="PELICAN",
             model=lambda: arrow(beak=False),
         ),
         SeriesPlane(
@@ -99,8 +105,20 @@ SERIES = Series(
             "the bottom corner, so the wings stay big.",
             changed="Same heavy nose start as D, about 40% more wing.",
             guess="Compare it with D: do bigger wings make a heavy nose glide farther?",
+            nick="CONDOR",
             model=lambda: arrow(beak=False, big_wings=True),
             badges=("Not test-flown yet",),
+        ),
+        SeriesPlane(
+            slug="lab-f-giant-wings",
+            letter="F",
+            title="GIANT WINGS",
+            sub="Like B, but the wings are folded only 0.8 cm from the middle. The "
+            "body is tiny, so it is the hardest one to fold: for experts.",
+            changed="Even bigger wings, a very small body.",
+            guess="Compare it with B: do even bigger wings help, or is it too wobbly?",
+            nick="STORK",
+            model=lambda: dart(8, strong_nose=True),
         ),
     ),
 )

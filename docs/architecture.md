@@ -19,8 +19,9 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   painted far to near.
 - `planes/sheets.py`: print CSS, the line legend, and the line sheet: creases that
   lie on the top, front-facing layer when they are folded.
-  Optional landing bands (where a folded edge lands, decision 0009), notch dots and
-  a short label for series planes.
+  Optional landing marks (where a folded edge lands, also for stabilizers: decisions
+  0009, 0010), notch dots and a short label for series planes (a nice name with
+  `LAB A` small beside it).
 - `planes/data/`: one file per plane (`PLANE = Spec(...)`) or series of planes
   (`SERIES = Series(...)`, e.g. the Arrow lab): words, fold model, stabilizers, flaps, elevators.
   `order` sets the catalogue order. Files starting with `_` hold shared bits.
@@ -41,10 +42,13 @@ site (config in `[tool.deedum]` of `pyproject.toml`) whose App makes one page pe
   id (`video_id`, from `published.yaml`) and the posters in `static/posters/` (the
   video's last frame, `python -m planes.youtube posters`). A plane page with a video
   shows the poster and loads the `youtube-nocookie.com` player only on a click.
+- `planes/parts.py`: the "parts of a plane" page: Lab A from above and from the
+  side with labels, the parts and fold words (with Czech), notch and launcher steps.
 - `planes/nose.py`: measures a folded nose (angle, layers) for printed parts.
 - `cad/`: printed parts as build123d scripts (optional `cad` group); STL and STEP in
   `cad/out/`. See [cad/README.md](../cad/README.md).
-- `site_app.py`: deedum `App`: catalogue page, plane pages, a page per series, PDFs in
+- `site_app.py`: deedum `App`: catalogue page, plane pages, a page per series, the
+  parts page, PDFs in
   `after_build`. Templates in `templates/`, CSS in `static/`.
 
 ## Flows

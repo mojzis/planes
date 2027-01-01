@@ -14,6 +14,7 @@ import deedum
 from deedum import Page
 from markupsafe import Markup
 
+from planes import parts
 from planes.catalogue import Plane, planes, series, series_planes
 from planes.printing import COUNT, card_path, panel_html, write_build_files
 from planes.sheets import defs, legend
@@ -60,6 +61,17 @@ class PlanesApp(deedum.App):
             )
             for url, plane in self.by_url.items()
         )
+        pages.append(
+            self.page(
+                PARTS_URL,
+                title="Parts of a plane",
+                description="What the parts of a paper plane are called and what they "
+                "do, the words on the fold sheets, and a rubber band launcher.",
+                template="parts.html",
+                source=_parts_markdown(),
+                image=card_path(""),
+            )
+        )
         pages.extend(
             self.page(
                 url,
@@ -74,6 +86,16 @@ class PlanesApp(deedum.App):
 
     def context(self, page: Page) -> dict[str, Any]:
         """``plane`` on a plane page, its pictures marked safe."""
+        if page.url == PARTS_URL:
+            return {
+                "top": Markup(parts.top_view()),  # noqa: S704
+                "side": Markup(parts.side_view()),  # noqa: S704
+                "defs": Markup(defs(210, 297)),  # noqa: S704
+                "parts": parts.PARTS,
+                "folds": parts.FOLDS,
+                "notch": [Markup(s) for s in parts.NOTCH_STEPS],  # noqa: S704
+                "launcher": parts.LAUNCHER_STEPS,
+            }
         if s := self.series.get(page.url):
             return {
                 "series": s,
@@ -125,6 +147,20 @@ class PlanesApp(deedum.App):
         """Print the two PDFs of every plane and the social previews."""
         if os.environ.get("PLANES_PDF", "1") != "0":
             write_build_files(self.planes, list(self.series.values()), out)
+
+
+PARTS_URL = "parts/"
+
+
+def _parts_markdown() -> str:
+    """The parts page as plain text, for ``index.md`` and ``llms-full.txt``."""
+    lines = ["# Parts of a plane", ""]
+    lines += [f"- **{n}** ({cz}): {what}" for n, cz, what in parts.PARTS + parts.FOLDS]
+    lines += ["", "## Make the rubber band notch", ""]
+    lines += [f"{i}. {_plain(s)}" for i, s in enumerate(parts.NOTCH_STEPS, 1)]
+    lines += ["", "## A rubber band launcher", ""]
+    lines += [f"{i}. {s}" for i, s in enumerate(parts.LAUNCHER_STEPS, 1)]
+    return "\n".join(lines) + "\n"
 
 
 def _plain(text: str) -> str:

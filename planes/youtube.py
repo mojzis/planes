@@ -43,7 +43,8 @@ TITLES = {
     "boomerang": "Boomerang Paper Airplane That Comes Back to You!",
     "looper": "Stunt Paper Airplane That Flies a Loop – Easy Looper",
     "lab-a-base": "Paper Airplane Lab A: The Base Dart (Fold This First)",
-    "lab-b-big-wings": "Paper Airplane Lab B: Big Wings – Does It Fly Better?",
+    # published as Lab B, before B moved to 1.2 cm (decision 0010)
+    "lab-f-giant-wings": "Paper Airplane Lab B: Big Wings – Does It Fly Better?",
     "lab-c-small-wings": "Paper Airplane Lab C: Small Wings – Faster or Worse?",
     "lab-d-heavy-nose": "Paper Airplane Lab D: Heavy Nose – What Changes?",
     "glider-d-v-wings": "Paper Glider Lab D: V-Shaped Wings – Steadier Flight?",

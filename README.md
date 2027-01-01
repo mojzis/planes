@@ -37,7 +37,8 @@ Site: <https://mojzis.github.io/planes/>
 
 Two series of planes that each change one thing, with a score card: the **Arrow lab**
 (wing size, nose weight, a big-wing heavy nose) and the **Glider lab** (Albatross with no flaps, big flaps,
-wings in a V).
+wings in a V). A **parts of a plane** page names every part, says what it does, and
+shows how to make a rubber band notch and launcher.
 
 ## How it works
 
