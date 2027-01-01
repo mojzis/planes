@@ -70,9 +70,13 @@ TARGET_KEY = (
     f'stroke="{TARGET}"/></svg> line the edge up here when you fold that number (or a stabilizer)</span>'
 )
 NOTCH_KEY = (
-    '<span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="#212529"/>'
-    "</svg> rubber band notch: cut it at the dot</span>"
+    '<span><svg width="24" height="10"><line x1="2" y1="5" x2="22" y2="5" '
+    'stroke="#212529" stroke-width="3"/></svg> notch mark on the keel (the middle '
+    "fold)</span>"
 )
+
+
+KEEL_MARK = 6  # mm the notch mark reaches each side of the middle fold
 
 
 def legend(targets: bool = False, notch: bool = False) -> str:
@@ -358,8 +362,9 @@ def line_sheet_svg(
 
     ``outline`` (the facets of the flat sheet) draws the edge of a sheet smaller than
     A4, turned by ``turn`` degrees and centred on the page, to cut out. ``targets``
-    (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are black
-    marks (the rubber band notch). ``label`` replaces the long footer with a short
+    (``(n, a, b)``) are landing bands, numbered like their fold; ``dots`` are points
+    on the middle fold that get a short black bar across it (the rubber band notch
+    mark, which shows on the keel). ``label`` replaces the long footer with a short
     name (``SWIFT``, with ``tag`` such as ``LAB A`` small beside it), at ``label_at``
     (sheet coordinates: on a wing; six numbers: an SVG matrix that prints it
     mirrored inside a flap, to read through it) or at the bottom.
@@ -383,8 +388,10 @@ def line_sheet_svg(
         els.append(_badge(*_place(a, b, taken), n, col))
     for n, _a, _b, (x, y) in marks:
         els.append(_badge(x, y, n, TARGET, hollow=True))
-    els += [
-        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="#212529"/>' for x, y in dots
+    els += [  # across the middle fold: it shows on the keel, where the flaps meet
+        f'<line x1="{x - KEEL_MARK:.2f}" y1="{y:.2f}" x2="{x + KEEL_MARK:.2f}" '
+        f'y2="{y:.2f}" stroke="#212529" stroke-width="1.6"/>'
+        for x, y in dots
     ]
     if label and label_at:
         els.append(

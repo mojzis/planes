@@ -51,11 +51,9 @@ SERIES = Series(
         "behind); to turn right, the other way round. Start with tiny bends.",
         optional=True,
     ),
-    notch="<b>Rubber band notch:</b> find the black dot near the bottom of the "
-    "body, 7.5 cm behind the nose (it shows through the paper). "
-    "With a grown-up, cut a 5 mm slot up into the body there (red), slanting "
-    "towards the nose. Put tape over the spot first so it doesn't tear. Can't see "
-    "the dot? Hold the plane up against a window.",
+    notch="<b>Rubber band notch:</b> {where} With a grown-up, cut a 5 mm slot up "
+    "into the body there (red), slanting towards the nose. Put tape around the "
+    "bottom of the body first so it doesn't tear.",
     experiments=(
         "Paper clip on the nose",
         "No stabilizers: wing tips flat",

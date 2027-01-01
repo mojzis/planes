@@ -17,6 +17,17 @@ page in English only, with the tail fin, the steering flaps and a notch close-up
   flap showing its blank side (no printed surface shows on G's wing at all), so the
   name is printed mirrored on the flap's inside, darker, in the middle of the wing
   4 cm from the tail: it reads right through one layer of paper. Not checked on paper.
+- **Name near the tail** (changed 2027-01-01, same day): centred over the steering
+  flap, just above it. Inside a flap (D, G) it sits 2 cm higher, clear of the flap's
+  cut lines printed there.
+- **Notch mark on the keel** (changed 2027-01-01, same day; replaces the dots of
+  0010): a short black bar across the middle fold at the notch. The outside of the
+  keel is the printed side of the sheet, showing between the edges of the flaps that
+  meet there, and nothing printed shows anywhere else near the notch (the inside of
+  the body is the blank back). On D, E and G the top triangle wraps the keel, blank
+  side out, down to its point (7.5 cm behind the nose is under it), so their bar is
+  5 mm behind that point, 3.5 cm behind the notch, and the step says to cut 3.5 cm in
+  front of it.
 - **Strong nose on every lab plane.** D, E and G tuck only 2 cm (their nose is already
   20+ layers thick; the point ties the halves together, it doesn't reach the notch).
   A, B, C and F keep the 5 cm tuck through the notch.
