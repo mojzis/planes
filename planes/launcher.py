@@ -401,6 +401,13 @@ HOW_BAND_AND_RAILS = (
     "the track and 4 mm lower than its top. When the band goes straight it is lower "
     "than the keel: it drops out of the slanting slot, and the plane flies on over it "
     "(side view).",
+    "<b>Why not raise the ends?</b> The pull points only 3 to 4 degrees down while "
+    "the plane is pulled back, gentle enough to keep the keel on the track without "
+    "dragging. Only in the last few centimetres does it turn steeply down, and that "
+    "is what pulls the band out of the notch. Ends as high as the notch or higher "
+    "would lift the nose and keep the band hooked. If the plane seems pressed down, "
+    "raise the ends to 2 mm below the track top, but never above it, or the band "
+    "catches the keel at the end.",
 )
 
 BUILD = (
@@ -418,9 +425,11 @@ BUILD = (
     "straight, not slack.",
     '<b>Marks:</b> draw two lines across the track, 10 cm ("science") and 15 cm '
     '("maximum") behind its front end.',
-    "<b>Angle:</b> lay the track on a table or box with the front plate sticking out "
-    "over the edge, so the band can drop. Put a book under the back end if it should "
-    "point up: the same book every time.",
+    "<b>Angle:</b> point the track a little up: put a book about 4 cm thick under "
+    "its front end (about 5 degrees), with the front plate sticking out past the "
+    "book's edge so the band can drop. If the plane climbs and stalls, use a thinner "
+    "book; if it dives, a thicker one (8 cm is about 10 degrees). Once it flies well, "
+    "keep the same book for every plane you compare.",
 )
 
 LAUNCH = (
