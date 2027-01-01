@@ -11,9 +11,11 @@ def halves(C):
     return near, far
 
 
-def arrow(beak=True, big_wings=False):
+def arrow(beak=True, big_wings=False, lock=0):
     """The heavy-nose Arrow. ``big_wings``: the last slanted fold runs from the nose
-    point to the bottom corner instead of to the middle line (Lab E)."""
+    point to the bottom corner instead of to the middle line (Lab E). ``lock``: the
+    top triangle goes down this many mm lower, so the point peeks out below the
+    corners and is folded up over them as a lock flap (Lab G)."""
     W, H = 210.0, 297.0
     C = W / 2
     m = Model(W, H)
@@ -27,24 +29,45 @@ def arrow(beak=True, big_wings=False):
         "Fold both top corners down so their edges lie on the middle crease.",
         [((C, 0), (0, C), (5, 5)), ((C, 0), (W, C), (W - 5, 5))],
     )
-    m.step(
-        "Fold the whole top triangle down. The fold goes where the corners ended.",
-        [((-5, C), (W + 5, C), (C, 20))],
-    )
-    m.step(
-        "Fold the two new top corners to the middle again. They meet over the point.",
-        [((C, C), (0, 2 * C), (3, C + 3)), ((C, C), (W, 2 * C), (W - 3, C + 3))],
-    )
+    Y = C + lock  # the nose point
+    if lock:
+        m.step(
+            f"Fold the whole top triangle down, {lock / 10:g} cm below where the corners ended.",
+            [((-5, Y), (W + 5, Y), (C, 20))],
+        )
+        m.step(
+            "Fold the two new top corners to the middle. They meet a little above the point, so the point peeks out.",
+            [((C, Y), (0, Y + C), (3, Y + 3)), ((C, Y), (W, Y + C), (W - 3, Y + 3))],
+        )
+        yl = 2 * C + lock  # where the corners meet
+        tipf = lambda f: (
+            max(v[1] for v in f.cur()) > yl + 0.01
+            and min(v[1] for v in f.cur()) >= Y - 0.01
+            and abs(sum(v[0] for v in f.cur()) / len(f.poly) - C) < 40
+        )
+        m.step(
+            "Fold the little point up over the corners. This lock holds them shut in flight.",
+            [((-5, yl), (W + 5, yl), (C, yl + lock - 2), tipf)],
+        )
+    else:
+        m.step(
+            "Fold the whole top triangle down. The fold goes where the corners ended.",
+            [((-5, C), (W + 5, C), (C, 20))],
+        )
+        m.step(
+            "Fold the two new top corners to the middle again. They meet over the point.",
+            [((C, C), (0, 2 * C), (3, C + 3)), ((C, C), (W, 2 * C), (W - 3, C + 3))],
+        )
     if big_wings:
         m.step(
             "Fold the slanted edges in once more, on a line from the nose point to the bottom corner. The wings stay big.",
             [((C, C), (0, H), (2, 2 * C + 2)), ((C, C), (W, H), (W - 2, 2 * C + 2))],
         )
     else:
-        xb = C - (H - C) * T225
+        xb = C - (H - Y) * T225
         m.step(
             "Fold the slanted edges to the middle line once more. Now the nose is thick and heavy: that's the trick for distance.",
-            [((C, C), (xb, H), (4, 230)), ((C, C), (W - xb, H), (W - 4, 230))],
+            [((C, Y), (xb, H), (4, Y + 125)), ((C, Y), (W - xb, H), (W - 4, Y + 125))],
         )
     m.step(
         "Fold in half along the middle, all the folds outside (fold the left half behind).",

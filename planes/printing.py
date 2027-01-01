@@ -73,7 +73,7 @@ def sheet_document(plane: Plane) -> str:
 
 ALL_LINES_PDF = "all-line-sheets.pdf"
 TWO_COLUMNS_MAX = 4  # more planes than this: the series intro uses three columns
-COUNT = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+COUNT = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 
 
 def _plain_doc(title: str, planes: list[Plane], pages: list[str]) -> str:
