@@ -11,7 +11,8 @@ PER_PAGE = 6
 def panel_html(p: Panel) -> str:
     """One step panel, the same markup on the web page and in the PDF."""
     num = f'<span class="num">{p.n}</span>' if p.n else '<span class="num ok">✓</span>'
-    tag = '<span class="opt-tag">optional</span>' if p.optional else ""
+    word = "recommended" if "</b> recommended." in p.text else "optional"
+    tag = f'<span class="opt-tag">{word}</span>' if p.optional else ""
     pics = (p.flat or "") + (f'<div class="iso">{p.view3d}</div>' if p.view3d else "")
     cls = "panel" + (" opt" if p.optional else "") + ("" if p.n else " done")
     return f'<div class="{cls}"><div class="txt">{num}<span>{tag}{p.text}</span></div>{pics}</div>'  # noqa: E501

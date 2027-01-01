@@ -321,16 +321,16 @@ def _strong_nose(m, C, W, tip, depth):
     tucked between the halves, then undone in the model so the following steps stay
     the plain plane."""
     y = tip + depth
-    far = (
-        "The notch then cuts through the tucked point too, and the nose can't fold up."
-    )
-    near = "It ties the two halves together at the front, so the nose can't fold up."
+    far = " The rubber band notch then cuts through the tucked point too."
+    near = " It ties the two halves together at the front."
     _optional_tuck(
         m,
-        f"Optional strong nose: for a strong rubber band. Fold the nose back on the line "
-        f"({depth / 10:g} cm), crease hard and unfold. Open the halves a little and push "
-        f"the point in between them, so it turns back inside. "
-        + (far if depth >= STRONG_NOSE else near),
+        "Optional strong nose: recommended. It keeps the nose from crumpling when "
+        "the plane hits a wall or the floor, and a strong rubber band can't fold it "
+        f"up. Fold the nose back on the line ({depth / 10:g} cm), crease hard and "
+        "unfold. Open the halves a little and push the point in between them, so it "
+        "turns back inside." + (far if depth >= STRONG_NOSE else near) + " Skip it "
+        "only to compare a plane with and without it.",
         [((C - 5, y), (W + 5, y), (C + 3, tip + 3), None, "valley", "nose")],
     )
 
