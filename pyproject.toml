@@ -196,6 +196,3 @@ favicon = "icon.svg"
 theme_color = "#1971c2"
 llms = true
 app = "site_app:PlanesApp"
-
-[tool.uv.sources]
-deedum = { git = "https://github.com/mojzis/deedum" }

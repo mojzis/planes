@@ -473,7 +473,7 @@ wheels = [
 [[package]]
 name = "deedum"
 version = "0.1.0"
-source = { git = "https://github.com/mojzis/deedum#963648977b58a7e492589db917085a3407069034" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jinja2" },
     { name = "markdown-it-py" },
@@ -485,6 +485,10 @@ dependencies = [
     { name = "typer" },
     { name = "typer-agentic" },
     { name = "watchfiles" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/4b/ee/3cf92236bb76a18c40f901afe50681244187ea4e87c0c20ef3befe5aa7de/deedum-0.1.0.tar.gz", hash = "sha256:b831c28034ef88a62f4f9ae3283c8d656a01d01260200188a3f4f128e4812e1c", size = 69670, upload-time = "2027-01-02T14:07:00.553Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/06/23c84cd4c54442ff95ee311b7f0e2f766f685e6a447f8306401b15a2bafa/deedum-0.1.0-py3-none-any.whl", hash = "sha256:f5e8cc817267cd713f05ddfc76b252a1f3f24d356ac4a7a8d7ed7bc8b36c8035", size = 85952, upload-time = "2027-01-02T14:06:59.45Z" },
 ]
 
 [[package]]
@@ -1424,7 +1428,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "deedum", git = "https://github.com/mojzis/deedum" },
+    { name = "deedum" },
     { name = "markupsafe", specifier = ">=3.0.4" },
     { name = "playwright", specifier = ">=1.65.3" },
     { name = "pyyaml", specifier = ">=6.0.3" },
